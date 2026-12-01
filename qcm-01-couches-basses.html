@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QCM NetExpo 1 — Liaison et réseau</title>
+    <style>
+        /* === STYLES IDENTIQUES AU MODÈLE FOURNI === */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1413;
+                --surface: #101c1b;
+                --surface-2: #16211f;
+                --ink: #e7eeec;
+                --ink-soft: #9fb0ac;
+                --line: #24332f;
+                --accent: #3fc2b9;
+                --accent-ink: #bff3ee;
+                --accent-dim: #1c3a38;
+                --success: #4fbe7b;
+                --success-dim: #16302170;
+                --danger: #e2685d;
+                --danger-dim: #3a1c1970;
+                --warning: #e0ac55;
+                --warning-dim: #3a2f1670;
+                --shadow: 0 12px 32px -16px rgba(0, 0, 0, .55);
+            }
+        }
+        :root {
+            --bg: #f3f6f4;
+            --surface: #ffffff;
+            --surface-2: #e9edeb;
+            --ink: #142221;
+            --ink-soft: #526460;
+            --line: #d9e1de;
+            --accent: #0e7c86;
+            --accent-ink: #063c42;
+            --accent-dim: #dcefee;
+            --success: #2e8b57;
+            --success-dim: #e3f3e8;
+            --danger: #c1443b;
+            --danger-dim: #fbe7e5;
+            --warning: #a3701f;
+            --warning-dim: #f7ecda;
+            --shadow: 0 12px 32px -18px rgba(20, 40, 38, .28);
+            --font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+            --font-sans: "Segoe UI", "Segoe UI Variable", "Helvetica Neue", Arial, sans-serif;
+        }
+        :root[data-theme="dark"] {
+            --bg: #0b1413;
+            --surface: #101c1b;
+            --surface-2: #16211f;
+            --ink: #e7eeec;
+            --ink-soft: #9fb0ac;
+            --line: #24332f;
+            --accent: #3fc2b9;
+            --accent-ink: #bff3ee;
+            --accent-dim: #1c3a38;
+            --success: #4fbe7b;
+            --success-dim: #16302170;
+            --danger: #e2685d;
+            --danger-dim: #3a1c1970;
+            --warning: #e0ac55;
+            --warning-dim: #3a2f1670;
+            --shadow: 0 12px 32px -16px rgba(0, 0, 0, .55);
+        }
+        :root[data-theme="light"] {
+            --bg: #f3f6f4;
+            --surface: #ffffff;
+            --surface-2: #e9edeb;
+            --ink: #142221;
+            --ink-soft: #526460;
+            --line: #d9e1de;
+            --accent: #0e7c86;
+            --accent-ink: #063c42;
+            --accent-dim: #dcefee;
+            --success: #2e8b57;
+            --success-dim: #e3f3e8;
+            --danger: #c1443b;
+            --danger-dim: #fbe7e5;
+            --warning: #a3701f;
+            --warning-dim: #f7ecda;
+            --shadow: 0 12px 32px -18px rgba(20, 40, 38, .28);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+        }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg);
+            padding-top: 6px;
+            padding-bottom: 10px;
+        }
+        .linkbar {
+            height: 6px;
+            border-radius: 4px;
+            background: var(--surface-2);
+            overflow: hidden;
+            border: 1px solid var(--line);
+        }
+        .linkbar>span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-ink));
+            transition: width .35s ease;
+        }
+        .topmeta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-soft);
+            letter-spacing: .02em;
+        }
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin: 0 0 10px;
+        }
+        h1 {
+            font-size: clamp(24px, 4vw, 32px);
+            line-height: 1.15;
+            margin: 0 0 12px;
+            text-wrap: balance;
+            letter-spacing: -.01em;
+        }
+        h2 {
+            font-size: 19px;
+            margin: 0 0 10px;
+            text-wrap: balance;
+        }
+        p {
+            color: var(--ink-soft);
+            margin: 0 0 14px;
+        }
+        strong {
+            color: var(--ink);
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        .grid4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 18px 0 22px;
+        }
+        @media (max-width: 520px) {
+            .grid4 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .comp-tile {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: var(--surface-2);
+        }
+        .comp-tile .tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: .05em;
+        }
+        .comp-tile .name {
+            font-size: 13.5px;
+            margin-top: 3px;
+            color: var(--ink);
+        }
+        button.primary {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: .02em;
+            cursor: pointer;
+            background: var(--accent);
+            color: var(--surface);
+            border: none;
+            border-radius: 9px;
+            padding: 13px 22px;
+            box-shadow: var(--shadow);
+        }
+        button.primary:hover {
+            filter: brightness(1.06);
+        }
+        button.primary:focus-visible,
+        button.ghost:focus-visible,
+        .opt:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        button.ghost {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            cursor: pointer;
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 11px 18px;
+        }
+        button.ghost:hover {
+            color: var(--ink);
+            border-color: var(--ink-soft);
+        }
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+        .btnrow {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: .04em;
+            padding: 4px 9px;
+            border-radius: 100px;
+            border: 1px solid var(--line);
+            color: var(--ink-soft);
+            background: var(--surface-2);
+            text-transform: uppercase;
+        }
+        .qhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .qnum {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-soft);
+            font-variant-numeric: tabular-nums;
+        }
+        .qtext {
+            font-size: 17px;
+            color: var(--ink);
+            margin: 0 0 8px;
+            text-wrap: balance;
+        }
+        .qhint {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+            margin: 0 0 14px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            min-height: 14px;
+        }
+        .opt {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 13px 14px;
+            margin-bottom: 9px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 14.5px;
+            color: var(--ink);
+            transition: border-color .15s, background .15s;
+        }
+        .opt:hover {
+            border-color: var(--accent);
+        }
+        .opt .letter {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-soft);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            margin-top: 1px;
+        }
+        .opt.selected {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        .opt.correct {
+            border-color: var(--success);
+            background: var(--success-dim);
+        }
+        .opt.incorrect {
+            border-color: var(--danger);
+            background: var(--danger-dim);
+        }
+        .opt.missed {
+            border-color: var(--warning);
+            background: var(--warning-dim);
+        }
+        .opt.correct .letter {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .opt.incorrect .letter {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        .opt.missed .letter {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        .opt.disabled {
+            cursor: default;
+        }
+        .explain {
+            display: none;
+            margin-top: 4px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+        .explain.show {
+            display: block;
+        }
+        .explain b {
+            color: var(--ink);
+        }
+        .explain .src {
+            display: block;
+            margin-top: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+        }
+        .scorewrap {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .scoregauge {
+            position: relative;
+            width: 128px;
+            height: 128px;
+            flex: none;
+        }
+        .scoregauge svg {
+            transform: rotate(-90deg);
+        }
+        .scoregauge .num {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+        }
+        .scoregauge .num .val {
+            font-size: 26px;
+            font-variant-numeric: tabular-nums;
+        }
+        .scoregauge .num .max {
+            font-size: 11px;
+            color: var(--ink-soft);
+        }
+        .level-badge {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: .02em;
+            padding: 5px 11px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .barrow {
+            display: grid;
+            grid-template-columns: 150px 1fr 48px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .barrow .lbl {
+            font-size: 13px;
+            color: var(--ink);
+        }
+        .barrow .track {
+            height: 9px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .barrow .fill {
+            height: 100%;
+            border-radius: 6px;
+        }
+        .barrow .pct {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-align: right;
+            color: var(--ink-soft);
+            font-variant-numeric: tabular-nums;
+        }
+        .col2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 22px 0;
+        }
+        @media (max-width: 560px) {
+            .col2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .verdict-box {
+            border-radius: 12px;
+            padding: 16px 17px;
+            border: 1px solid var(--line);
+        }
+        .verdict-box.good {
+            background: var(--success-dim);
+            border-color: var(--success);
+        }
+        .verdict-box.bad {
+            background: var(--danger-dim);
+            border-color: var(--danger);
+        }
+        .verdict-box .vt {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 6px;
+        }
+        .verdict-box.good .vt {
+            color: var(--success);
+        }
+        .verdict-box.bad .vt {
+            color: var(--danger);
+        }
+        .verdict-box ul {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13.5px;
+            color: var(--ink);
+        }
+        .verdict-box li {
+            margin-bottom: 4px;
+        }
+        .reviewfilters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 22px 0 16px;
+        }
+        .filterbtn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 7px 12px;
+            border-radius: 100px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            color: var(--ink-soft);
+            cursor: pointer;
+        }
+        .filterbtn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--surface);
+        }
+        .reviewitem {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: var(--surface-2);
+        }
+        .reviewitem.wrong {
+            border-left: 3px solid var(--danger);
+        }
+        .reviewitem.right {
+            border-left: 3px solid var(--success);
+        }
+        .reviewitem .rtop {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .reviewitem .rq {
+            font-size: 14px;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .reviewitem .ryour {
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        .reviewitem .rcorrect {
+            font-size: 13px;
+            color: var(--success);
+            margin-bottom: 6px;
+        }
+        .reviewitem .rexp {
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+        .reviewitem .rsrc {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+        footer.note {
+            margin-top: 26px;
+            font-size: 12px;
+            color: var(--ink-soft);
+            font-family: var(--font-mono);
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style><!-- netexpo-theme --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"><style id="netexpo-theme">
+:root{--nx-bg:#080812;--nx-bg2:#0d0d1e;--nx-bg3:#12122a;--nx-border:rgba(100,140,200,.18);--nx-border2:rgba(100,140,200,.35);--nx-p:#4af2c8;--nx-text:#c8d5e0;--nx-text2:#8899aa;--nx-text3:#445566;--nx-textb:#eef4ff;color-scheme:dark}
+html{background:#080812}
+body{min-height:100vh;background-attachment:fixed!important;}
+body{background:radial-gradient(ellipse at 20% 0%,rgba(74,242,200,.06),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(168,85,247,.06),transparent 50%),var(--nx-bg)!important;color:var(--nx-text)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#a855f7,#4af2c8,#ec4899);opacity:.85;pointer-events:none}
+h1,h2,h3{font-family:'Orbitron',sans-serif!important;letter-spacing:.04em}
+::selection{background:rgba(74,242,200,.25)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--nx-bg)}::-webkit-scrollbar-thumb{background:var(--nx-border2);border-radius:3px}
+
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+ --bg:#080812;--surface:#0d0d1e;--surface-2:#12122a;--ink:#c8d5e0;--ink-soft:#8899aa;--line:rgba(100,140,200,.22);
+ --accent:#4af2c8;--accent-ink:#eef4ff;--accent-dim:rgba(74,242,200,.12);
+ --success:#22c55e;--success-dim:rgba(34,197,94,.13);--danger:#ef4444;--danger-dim:rgba(239,68,68,.13);--warning:#eab308;--warning-dim:rgba(234,179,8,.13);
+ --shadow:0 0 0 1px rgba(100,140,200,.12),0 14px 40px -18px rgba(0,0,0,.8);
+ --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--font-sans:'JetBrains Mono',ui-monospace,Consolas,monospace}
+/* ---- palette complète de l'Anatomy ---- */
+:root{--z1:#ef4444;--z2:#f97316;--z3:#eab308;--z4:#22c55e;--z5:#06b6d4;--z6:#a855f7;--z7:#4af2c8;--z8:#ec4899}
+/* portail : une couleur de zone par module, comme les couches de l'Anatomy */
+.qcm-grid>.qcm-card:nth-child(1){--zc:#ef4444}.qcm-grid>.qcm-card:nth-child(2){--zc:#22c55e}.qcm-grid>.qcm-card:nth-child(3){--zc:#a855f7}
+.qcm-grid>.qcm-card:nth-child(4){--zc:#eab308}.qcm-grid>.qcm-card:nth-child(5){--zc:#4af2c8}.qcm-grid>.qcm-card:nth-child(6){--zc:#ec4899}
+.qcm-card{border:1px solid rgba(100,140,200,.18)!important;border-left:3px solid var(--zc)!important;background:linear-gradient(180deg,#12122a,#0d0d1e)!important}
+.qcm-card:hover{border-color:var(--zc)!important;box-shadow:0 0 24px -8px var(--zc)!important}
+.qcm-card .badge{background:color-mix(in srgb,var(--zc) 14%,transparent)!important;color:var(--zc)!important;border:1px solid color-mix(in srgb,var(--zc) 40%,transparent)}
+.qcm-card .title{color:#eef4ff!important}
+.qcm-card .num{color:var(--zc)!important}
+.qcm-card .tag{background:transparent!important;border:1px solid rgba(100,140,200,.3)!important;color:#8899aa!important}
+.qcm-card .tag.highlight{background:color-mix(in srgb,var(--zc) 14%,transparent)!important;border-color:color-mix(in srgb,var(--zc) 45%,transparent)!important;color:var(--zc)!important}
+.badge-strip .pill:nth-child(8n+1){--pc:#4af2c8}.badge-strip .pill:nth-child(8n+2){--pc:#ef4444}.badge-strip .pill:nth-child(8n+3){--pc:#f97316}.badge-strip .pill:nth-child(8n+4){--pc:#22c55e}
+.badge-strip .pill:nth-child(8n+5){--pc:#06b6d4}.badge-strip .pill:nth-child(8n+6){--pc:#a855f7}.badge-strip .pill:nth-child(8n+7){--pc:#ec4899}.badge-strip .pill:nth-child(8n+8){--pc:#eab308}
+.badge-strip .pill{background:transparent!important;border:1px solid color-mix(in srgb,var(--pc) 45%,transparent)!important;color:var(--pc)!important}
+.badge-strip .pill.active{background:color-mix(in srgb,var(--pc) 15%,transparent)!important}
+.eyebrow{color:#4af2c8!important;text-shadow:0 0 18px rgba(74,242,200,.35)}
+/* QCM : boutons comme la barre d'outils de l'Anatomy */
+button.primary{background:transparent!important;color:#4af2c8!important;border:1px solid rgba(74,242,200,.5)!important;box-shadow:0 0 18px -8px rgba(74,242,200,.6)!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important}
+button.primary:hover{background:rgba(74,242,200,.1)!important}
+button.ghost{background:transparent!important;color:#8899aa!important;border:1px solid rgba(100,140,200,.35)!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important}
+button.ghost:hover{color:#eef4ff!important;border-color:rgba(100,140,200,.6)!important}
+#validateBtn{color:#a855f7!important;border-color:rgba(168,85,247,.5)!important;box-shadow:0 0 18px -8px rgba(168,85,247,.6)!important}
+#validateBtn:hover{background:rgba(168,85,247,.1)!important}
+/* compétences : couleurs de zones */
+.grid4>.comp-tile:nth-child(8n+1){--zc:#ef4444}.grid4>.comp-tile:nth-child(8n+2){--zc:#f97316}.grid4>.comp-tile:nth-child(8n+3){--zc:#eab308}.grid4>.comp-tile:nth-child(8n+4){--zc:#22c55e}
+.grid4>.comp-tile:nth-child(8n+5){--zc:#06b6d4}.grid4>.comp-tile:nth-child(8n+6){--zc:#a855f7}.grid4>.comp-tile:nth-child(8n+7){--zc:#4af2c8}.grid4>.comp-tile:nth-child(8n+8){--zc:#ec4899}
+.comp-tile{border-left:3px solid var(--zc,#4af2c8)!important}
+.comp-tile .tag{color:var(--zc,#4af2c8)!important}
+.chip{color:#06b6d4!important;border-color:rgba(6,182,212,.4)!important;background:rgba(6,182,212,.08)!important}
+.qnum{color:#a855f7!important}
+.opt .letter{border-color:rgba(100,140,200,.35)!important;color:#8899aa!important}
+.opt:hover{border-color:rgba(74,242,200,.4)!important}
+.opt.selected{border-color:#4af2c8!important;background:rgba(74,242,200,.08)!important}
+.opt.selected .letter{background:#4af2c8!important;color:#080812!important;border-color:#4af2c8!important}
+.opt.correct{border-color:#22c55e!important;background:rgba(34,197,94,.1)!important}
+.opt.incorrect{border-color:#ef4444!important;background:rgba(239,68,68,.1)!important}
+.opt.missed{border-color:#eab308!important;background:rgba(234,179,8,.1)!important}
+.opt.missed .letter{background:#eab308!important;color:#080812!important;border-color:#eab308!important}
+.explain{border-left:3px solid #06b6d4!important;background:rgba(6,182,212,.07)!important}
+.explain .src{color:#a855f7!important}
+.qhint{color:#eab308!important}
+/* résultats */
+.scoregauge .num .val{color:#4af2c8!important;font-family:'Orbitron',sans-serif;text-shadow:0 0 20px rgba(74,242,200,.4)}
+.level-badge{border:1px solid rgba(168,85,247,.45)!important;color:#a855f7!important;background:rgba(168,85,247,.1)!important}
+.barrow:nth-of-type(8n+1){--zc:#ef4444}.barrow:nth-of-type(8n+2){--zc:#f97316}.barrow:nth-of-type(8n+3){--zc:#eab308}.barrow:nth-of-type(8n+4){--zc:#22c55e}
+.barrow:nth-of-type(8n+5){--zc:#06b6d4}.barrow:nth-of-type(8n+6){--zc:#a855f7}.barrow:nth-of-type(8n+7){--zc:#4af2c8}.barrow:nth-of-type(8n+8){--zc:#ec4899}
+.barrow .fill{background:var(--zc,#4af2c8)!important;box-shadow:0 0 10px -2px var(--zc,#4af2c8)}
+.barrow .track{background:#12122a!important}
+.verdict-box.good{border-color:rgba(34,197,94,.4)!important;background:rgba(34,197,94,.07)!important}.verdict-box.good .vt{color:#22c55e!important}
+.verdict-box.bad{border-color:rgba(239,68,68,.4)!important;background:rgba(239,68,68,.07)!important}.verdict-box.bad .vt{color:#ef4444!important}
+.filterbtn{border-color:rgba(100,140,200,.3)!important;color:#8899aa!important;background:transparent!important}
+.filterbtn.active{border-color:#ec4899!important;color:#ec4899!important;background:rgba(236,72,153,.1)!important}
+.reviewitem.right{border-left:3px solid #22c55e!important}.reviewitem.wrong{border-left:3px solid #ef4444!important}
+.reviewitem .rcorrect{color:#22c55e!important}.reviewitem .rsrc{color:#a855f7!important}
+#progressFill{background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#a855f7,#4af2c8,#ec4899)!important;background-size:100vw 100%!important;box-shadow:0 0 12px -2px rgba(74,242,200,.6)}
+#gaugeCircle{stroke:#4af2c8!important;filter:drop-shadow(0 0 6px rgba(74,242,200,.6))}
+#scoreLiveText{color:#22c55e!important}
+#restartBtn{color:#ef4444!important;border-color:rgba(239,68,68,.45)!important}
+.reviewitem.wrong .rtop .chip:last-child{color:#ef4444!important;border-color:rgba(239,68,68,.45)!important;background:rgba(239,68,68,.1)!important}
+.reviewitem.right .rtop .chip:last-child{color:#22c55e!important;border-color:rgba(34,197,94,.45)!important;background:rgba(34,197,94,.1)!important}
+</style><!-- /netexpo-theme -->
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar hidden" id="topbar">
+            <div class="linkbar"><span id="progressFill" style="width:0%"></span></div>
+            <div class="topmeta">
+                <span id="progressText">Question 0/34</span>
+                <span id="scoreLiveText">Score provisoire : 0</span>
+            </div>
+        </div>
+
+        <section id="screenIntro">
+            <p class="eyebrow">QCM 1 — Couches 2 et 3</p>
+            <h1>QCM Liaison et réseau —<br>34 questions sur Ethernet, Wi-Fi, IP et routage</h1>
+            <p>Ce QCM couvre le bas de la pile : trames Ethernet et commutation, Wi-Fi et WPA3, adressage IPv4/IPv6, NAT, routage BGP, ICMP et multicast.</p>
+            <div class="card">
+                <h2>Thèmes couverts</h2>
+                <div class="grid4">
+                    <div class="comp-tile"><div class="tag">Ethernet</div><div class="name">MAC, switch, ARP, MTU, PPPoE</div></div>
+                    <div class="comp-tile"><div class="tag">Wi-Fi</div><div class="name">802.11, WPA3/SAE, 4-way handshake</div></div>
+                    <div class="comp-tile"><div class="tag">IP</div><div class="name">IPv4, IPv6, masques, NAT, SLAAC</div></div>
+                    <div class="comp-tile"><div class="tag">Routage</div><div class="name">BGP, AS, plus long préfixe</div></div>
+                    <div class="comp-tile"><div class="tag">Diagnostic</div><div class="name">ping, traceroute, IGMP, APIPA</div></div>
+                </div>
+                <p><strong>34 questions</strong> avec corrigé détaillé et référence (RFC ou norme) pour chaque réponse.</p>
+                <p style="margin-bottom:0;">Pour les questions à choix multiples, sélectionnez toutes les bonnes réponses puis validez. Pas de retour en arrière possible.</p>
+                <div class="btnrow">
+                    <button class="primary" id="startBtn">Commencer le QCM →</button>
+                    <button class="ghost" type="button" onclick="location.href='index.html'">← Retour au portail</button>
+                </div>
+            </div>
+            <footer class="note">NetExpo — entraînement local, aucune donnée n'est envoyée.</footer>
+        </section>
+
+        <section id="screenQuiz" class="hidden">
+            <div class="card">
+                <div class="qhead">
+                    <span class="chip" id="compChip">Thème</span>
+                    <span class="qnum" id="qNumLabel">Q1/34</span>
+                </div>
+                <p class="qtext" id="qText"></p>
+                <p class="qhint" id="qHint"></p>
+                <div id="optsWrap"></div>
+                <div class="explain" id="explainBox"></div>
+                <div class="btnrow">
+                    <button class="primary hidden" id="validateBtn" disabled>Valider ma réponse</button>
+                    <button class="primary" id="nextBtn" disabled>Question suivante →</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screenResults" class="hidden">
+            <p class="eyebrow">Résultat</p>
+            <h1 id="resultsTitle">Bilan : couches liaison et réseau</h1>
+            <div class="card">
+                <div class="scorewrap">
+                    <div class="scoregauge">
+                        <svg width="128" height="128" viewBox="0 0 128 128">
+                            <circle cx="64" cy="64" r="54" fill="none" stroke="var(--surface-2)" stroke-width="12"/>
+                            <circle id="gaugeCircle" cx="64" cy="64" r="54" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339"/>
+                        </svg>
+                        <div class="num"><span class="val" id="scoreVal">0</span><span class="max">/ 34</span></div>
+                    </div>
+                    <div>
+                        <span class="level-badge" id="levelBadge">—</span>
+                        <p id="levelDesc" style="margin:0; max-width:420px;"></p>
+                    </div>
+                </div>
+                <h2>Score par thème</h2>
+                <div id="compBars"></div>
+                <div class="col2">
+                    <div class="verdict-box good">
+                        <div class="vt">Points forts</div>
+                        <ul id="strengthsList"></ul>
+                    </div>
+                    <div class="verdict-box bad">
+                        <div class="vt">Points à consolider</div>
+                        <ul id="weaknessesList"></ul>
+                    </div>
+                </div>
+            </div>
+            <h2 style="margin-top:30px;">Corrigé détaillé</h2>
+            <div class="reviewfilters" id="reviewFilters">
+                <button class="filterbtn active" data-f="all">Toutes (34)</button>
+                <button class="filterbtn" data-f="wrong">Erreurs</button>
+                <button class="filterbtn" data-f="Ethernet">Ethernet</button>
+                <button class="filterbtn" data-f="Wi-Fi">Wi-Fi</button>
+                <button class="filterbtn" data-f="IP">IP</button>
+                <button class="filterbtn" data-f="Routage">Routage</button>
+                <button class="filterbtn" data-f="Diagnostic">Diagnostic</button>
+            </div>
+            <div id="reviewList"></div>
+            <div class="btnrow">
+                <button class="ghost" id="restartBtn">Recommencer un passage</button>
+                <button class="ghost" type="button" onclick="location.href='index.html'">← Retour au portail</button>
+            </div>
+            <footer class="note">NetExpo — entraînement local, aucune donnée n'est envoyée.</footer>
+        </section>
+    </div>
+
+    <script>
+        // === QUESTIONS — 34 questions NetExpo ===
+        const COMPS = ["Ethernet", "Wi-Fi", "IP", "Routage", "Diagnostic"];
+        const QUESTIONS = [
+            {"comp": "Ethernet", "q": "Quelle est la taille d'une adresse MAC ?", "opts": ["32 bits", "48 bits", "64 bits", "128 bits"], "correct": 1, "exp": "Une adresse MAC compte 48 bits (6 octets), notée en hexadécimal, par exemple 00:1a:2b:3c:4d:5e. Les 24 premiers bits identifient le constructeur (OUI).", "srcLabel": "IEEE 802.3"},
+            {"comp": "Ethernet", "q": "Que fait un commutateur (switch) lorsqu'il reçoit une trame vers une adresse MAC qu'il ne connaît pas encore ?", "opts": ["Il détruit la trame", "Il la renvoie à l'expéditeur", "Il l'inonde sur tous les ports sauf celui d'arrivée", "Il interroge un serveur DNS"], "correct": 2, "exp": "Le switch apprend les MAC sources de chaque port dans sa table CAM. Pour une destination inconnue, il inonde (flooding) la trame ; la réponse lui permet ensuite d'apprendre le bon port.", "srcLabel": "IEEE 802.1D"},
+            {"comp": "Ethernet", "q": "Quel champ de la trame Ethernet indique le protocole transporté (IPv4, IPv6, ARP…) ?", "opts": ["Le préambule", "L'EtherType", "Le FCS", "Le TTL"], "correct": 1, "exp": "L'EtherType (2 octets) identifie la charge utile : 0x0800 pour IPv4, 0x86DD pour IPv6, 0x0806 pour ARP.", "srcLabel": "IEEE 802.3"},
+            {"comp": "Ethernet", "q": "À quoi sert le protocole ARP ?", "opts": ["Attribuer une adresse IP", "Trouver l'adresse MAC correspondant à une adresse IPv4 du réseau local", "Chiffrer les trames", "Résoudre un nom de domaine"], "correct": 1, "exp": "ARP envoie une requête en broadcast « qui a 192.168.1.1 ? » ; la machine concernée répond avec sa MAC. En IPv6, ce rôle est tenu par NDP (ICMPv6).", "srcLabel": "RFC 826"},
+            {"comp": "Ethernet", "q": "Quelle est la MTU Ethernet standard (charge utile maximale d'une trame) ?", "opts": ["576 octets", "1 280 octets", "1 500 octets", "9 000 octets"], "correct": 2, "exp": "La MTU Ethernet classique est de 1 500 octets. Les jumbo frames (jusqu'à ~9 000 octets) existent mais doivent être activées partout sur le chemin.", "srcLabel": "IEEE 802.3"},
+            {"comp": "Ethernet", "q": "Pourquoi PPPoE réduit-il généralement la MTU à 1 492 octets ?", "opts": ["À cause du chiffrement", "Parce que les en-têtes PPPoE et PPP ajoutent 8 octets dans la trame Ethernet", "Parce que la fibre l'impose", "Parce que DHCP le demande"], "correct": 1, "exp": "PPPoE encapsule PPP dans Ethernet : 6 octets d'en-tête PPPoE + 2 octets PPP, soit 1 500 − 8 = 1 492 octets disponibles pour IP.", "srcLabel": "RFC 2516"},
+            {"comp": "Wi-Fi", "q": "Quelle norme IEEE définit les réseaux Wi-Fi ?", "opts": ["802.3", "802.11", "802.1Q", "802.15"], "correct": 1, "exp": "Les réseaux Wi-Fi reposent sur la famille IEEE 802.11 (a/b/g/n/ac/ax/be). 802.3 est Ethernet, 802.1Q les VLAN, 802.15 le Bluetooth/ZigBee.", "srcLabel": "IEEE 802.11"},
+            {"comp": "Wi-Fi", "q": "Quel mécanisme WPA3-Personnel remplace-t-il la poignée de main PSK de WPA2 ?", "opts": ["WEP", "SAE (Simultaneous Authentication of Equals)", "TKIP", "EAP-TLS"], "correct": 1, "exp": "WPA3-Personnel utilise SAE (échange « Dragonfly ») : chaque côté s'engage sur le mot de passe sans l'exposer, ce qui bloque les attaques par dictionnaire hors ligne.", "srcLabel": "IEEE 802.11-2020"},
+            {"comp": "Wi-Fi", "q": "Combien de messages compte la poignée de main qui dérive les clés de chiffrement Wi-Fi après l'association ?", "opts": ["2", "3", "4", "6"], "correct": 2, "exp": "C'est le « 4-way handshake » EAPOL : il confirme que les deux côtés possèdent la même clé maîtresse et dérive les clés de session (PTK, GTK).", "srcLabel": "IEEE 802.11i"},
+            {"comp": "Wi-Fi", "q": "Pourquoi le Wi-Fi utilise-t-il CSMA/CA plutôt que CSMA/CD comme l'Ethernet historique ?", "opts": ["Parce qu'une station radio ne peut pas détecter une collision pendant qu'elle émet", "Parce que le Wi-Fi est plus rapide", "Parce que les trames Wi-Fi sont chiffrées", "Parce que CSMA/CD est réservé à la fibre"], "correct": 0, "exp": "En radio, une station n'entend pas les collisions pendant son émission. Elle évite donc les collisions (Collision Avoidance) avec des temporisations aléatoires et des accusés de réception.", "srcLabel": "IEEE 802.11"},
+            {"comp": "IP", "q": "Quelle plage IPv4 est réservée aux réseaux privés ?", "opts": ["8.8.0.0/16", "192.168.0.0/16", "203.0.113.0/24", "224.0.0.0/4"], "correct": 1, "exp": "Les plages privées (RFC 1918) sont 10.0.0.0/8, 172.16.0.0/12 et 192.168.0.0/16. 203.0.113.0/24 sert à la documentation, 224.0.0.0/4 au multicast.", "srcLabel": "RFC 1918"},
+            {"comp": "IP", "q": "Que se passe-t-il quand le champ TTL d'un paquet IPv4 atteint 0 ?", "opts": ["Le paquet est livré en priorité", "Le routeur détruit le paquet et renvoie un ICMP Time Exceeded", "Le paquet est fragmenté", "Le paquet repart vers la source"], "correct": 1, "exp": "Chaque routeur décrémente le TTL. À 0, le paquet est détruit et un message ICMP « Time Exceeded » est renvoyé : c'est le principe de traceroute.", "srcLabel": "RFC 791"},
+            {"comp": "IP", "q": "Combien d'adresses hôtes utilisables contient un réseau /26 ?", "opts": ["30", "62", "64", "126"], "correct": 1, "exp": "Un /26 laisse 6 bits d'hôte : 2⁶ = 64 adresses, moins l'adresse réseau et la diffusion, soit 62 hôtes.", "srcLabel": "RFC 4632"},
+            {"comp": "IP", "q": "Quelle est la taille d'une adresse IPv6 ?", "opts": ["32 bits", "64 bits", "128 bits", "256 bits"], "correct": 2, "exp": "IPv6 utilise des adresses de 128 bits, écrites en 8 groupes hexadécimaux, par exemple 2001:db8::1.", "srcLabel": "RFC 8200"},
+            {"comp": "IP", "q": "En IPv6, qui fragmente les paquets trop grands ?", "opts": ["Chaque routeur du chemin", "Uniquement l'émetteur, après découverte de la MTU du chemin", "Le serveur DNS", "Personne, la fragmentation n'existe pas"], "correct": 1, "exp": "Les routeurs IPv6 ne fragmentent jamais : ils renvoient ICMPv6 « Packet Too Big ». L'émetteur ajuste alors la taille ou utilise l'en-tête d'extension Fragment.", "srcLabel": "RFC 8200"},
+            {"comp": "IP", "q": "À quoi sert le NAT sur une box internet ?", "opts": ["Chiffrer le trafic", "Partager une adresse IPv4 publique entre plusieurs machines privées", "Attribuer des noms de domaine", "Accélérer le Wi-Fi"], "correct": 1, "exp": "Le NAT (souvent PAT) réécrit l'adresse et le port source des paquets sortants pour que plusieurs machines en 192.168.x.x sortent avec la même IPv4 publique.", "srcLabel": "RFC 3022"},
+            {"comp": "IP", "q": "Comment un appareil IPv6 peut-il se configurer une adresse sans serveur DHCP ?", "opts": ["Avec ARP", "Avec SLAAC, à partir des annonces de routeur (Router Advertisement)", "Avec NTP", "C'est impossible"], "correct": 1, "exp": "Avec SLAAC, l'hôte reçoit le préfixe du réseau dans un Router Advertisement (ICMPv6) et construit lui-même son identifiant d'interface.", "srcLabel": "RFC 4862"},
+            {"comp": "Routage", "q": "Quel protocole les opérateurs utilisent-ils pour échanger les routes entre systèmes autonomes sur Internet ?", "opts": ["OSPF", "RIP", "BGP", "STP"], "correct": 2, "exp": "BGP (Border Gateway Protocol) relie les systèmes autonomes (AS) : FAI, transitaires, hébergeurs. OSPF et RIP servent au routage interne.", "srcLabel": "RFC 4271"},
+            {"comp": "Routage", "q": "Sur quel port et quel transport BGP établit-il ses sessions ?", "opts": ["UDP 179", "TCP 179", "TCP 443", "UDP 520"], "correct": 1, "exp": "BGP établit une session TCP sur le port 179 entre deux routeurs voisins, puis échange OPEN, KEEPALIVE et UPDATE.", "srcLabel": "RFC 4271"},
+            {"comp": "Routage", "q": "Que représente un numéro AS (comme AS 64500) ?", "opts": ["Une adresse MAC", "Un réseau géré par une même organisation avec sa propre politique de routage", "Un port TCP", "Un serveur DNS"], "correct": 1, "exp": "Un système autonome est un ensemble de préfixes sous une même politique de routage. 64496–64511 sont des numéros réservés à la documentation.", "srcLabel": "RFC 5398"},
+            {"comp": "Routage", "q": "Parmi plusieurs routes vers une destination, laquelle un routeur choisit-il en premier ?", "opts": ["La plus ancienne", "Celle dont le préfixe est le plus long (le plus précis)", "Celle qui passe par le plus de routeurs", "Une au hasard"], "correct": 1, "exp": "La règle du plus long préfixe (longest prefix match) s'applique : une route 203.0.113.0/24 l'emporte sur 203.0.0.0/16.", "srcLabel": "RFC 1812"},
+            {"comp": "Routage", "q": "À quoi sert la route par défaut 0.0.0.0/0 ?", "opts": ["À bloquer tout le trafic", "À envoyer vers une passerelle tout ce qui ne correspond à aucune autre route", "À désigner le réseau local", "À configurer le DNS"], "correct": 1, "exp": "0.0.0.0/0 correspond à toutes les destinations : c'est la route de dernier recours, en général vers la box ou le routeur du FAI.", "srcLabel": "RFC 1812"},
+            {"comp": "Diagnostic", "q": "Quels types de messages ICMP utilise la commande ping ?", "opts": ["SYN et ACK", "Echo Request et Echo Reply", "Query et Response", "Discover et Offer"], "correct": 1, "exp": "ping envoie des ICMP Echo Request (type 8) et attend des Echo Reply (type 0), en mesurant le temps aller-retour.", "srcLabel": "RFC 792"},
+            {"comp": "Diagnostic", "q": "Comment traceroute découvre-t-il les routeurs successifs ?", "opts": ["En lisant la table de routage distante", "En envoyant des paquets avec un TTL croissant et en collectant les ICMP Time Exceeded", "En interrogeant BGP", "En utilisant ARP"], "correct": 1, "exp": "TTL=1 fait répondre le 1er routeur, TTL=2 le 2e, etc. Chaque ICMP Time Exceeded révèle l'adresse d'un saut.", "srcLabel": "RFC 1393"},
+            {"comp": "Diagnostic", "q": "Pourquoi bloquer tout l'ICMP sur un pare-feu est-il une mauvaise idée ?", "opts": ["Cela casse le DNS", "Cela empêche la découverte de MTU du chemin et rend le diagnostic impossible", "Cela désactive le Wi-Fi", "Cela n'a aucun effet"], "correct": 1, "exp": "Les messages « Fragmentation Needed » / « Packet Too Big » sont indispensables au PMTUD, surtout en IPv6. On filtre l'ICMP finement plutôt que totalement.", "srcLabel": "RFC 4890"},
+            {"comp": "Diagnostic", "q": "Quelle plage d'adresses IPv4 est réservée au multicast ?", "opts": ["10.0.0.0/8", "127.0.0.0/8", "224.0.0.0/4", "169.254.0.0/16"], "correct": 2, "exp": "224.0.0.0 à 239.255.255.255 est réservé au multicast. 127/8 est le loopback, 169.254/16 l'auto-configuration locale.", "srcLabel": "RFC 5771"},
+            {"comp": "Diagnostic", "q": "Quel est le rôle d'IGMP ?", "opts": ["Résoudre des noms", "Permettre à un hôte de s'abonner à un groupe multicast auprès du routeur local", "Synchroniser l'heure", "Chiffrer les flux vidéo"], "correct": 1, "exp": "Avec IGMP Membership Report, une box TV annonce qu'elle veut recevoir un groupe (une chaîne). Le routeur et les switchs (IGMP snooping) ne lui envoient que ce flux.", "srcLabel": "RFC 3376"},
+            {"comp": "Diagnostic", "q": "Quelle adresse un poste s'attribue-t-il souvent quand aucun serveur DHCP ne répond ?", "opts": ["0.0.0.0", "127.0.0.1", "Une adresse en 169.254.x.x", "255.255.255.255"], "correct": 2, "exp": "Il prend une adresse APIPA / link-local en 169.254.0.0/16. Voir cette adresse indique presque toujours un problème DHCP.", "srcLabel": "RFC 3927"},
+            {"comp": "Diagnostic", "q": "Que vérifie en premier un technicien quand « Internet ne marche pas » mais que ping 8.8.8.8 répond ?", "opts": ["Le câble", "La résolution DNS", "La carte réseau", "La MTU Ethernet"], "correct": 1, "exp": "Si une IP publique répond, la connectivité IP fonctionne. Le problème le plus probable est alors la résolution de noms (DNS).", "srcLabel": "Méthode de diagnostic OSI"},
+            {"comp": "Diagnostic", "q": "Quel outil capture et décode les paquets octet par octet sur un poste ?", "opts": ["nslookup", "Wireshark (ou tcpdump)", "ipconfig", "telnet"], "correct": 1, "exp": "Wireshark et tcpdump capturent le trafic d'une interface et décodent chaque couche : Ethernet, IP, TCP, puis l'application.", "srcLabel": "Outils d'analyse"},
+            {"comp": "Ethernet", "type": "multi", "q": "Quels champs trouve-t-on dans l'en-tête d'une trame Ethernet II ?", "opts": ["MAC destination", "MAC source", "EtherType", "TTL", "Port source"], "correct": [0, 1, 2], "exp": "L'en-tête Ethernet II contient la MAC destination, la MAC source et l'EtherType (14 octets). Le TTL appartient à IP, les ports à TCP/UDP.", "srcLabel": "IEEE 802.3"},
+            {"comp": "IP", "type": "multi", "q": "Quelles plages IPv4 sont privées (RFC 1918) ?", "opts": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "8.8.8.0/24", "100.64.0.0/10"], "correct": [0, 1, 2], "exp": "Les trois plages privées sont 10/8, 172.16/12 et 192.168/16. 100.64.0.0/10 est réservé au CGNAT des opérateurs, pas aux réseaux privés d'entreprise.", "srcLabel": "RFC 1918 · RFC 6598"},
+            {"comp": "Diagnostic", "type": "multi", "q": "Quels symptômes indiquent un problème DHCP sur un poste ?", "opts": ["Adresse en 169.254.x.x", "Pas de passerelle par défaut", "Ping vers 8.8.8.8 qui répond", "Aucun serveur DNS configuré", "Adresse IP en double signalée"], "correct": [0, 1, 3], "exp": "Une adresse APIPA, l'absence de passerelle et de DNS montrent que le bail DHCP n'a pas été obtenu. Si 8.8.8.8 répond, la connectivité IP fonctionne.", "srcLabel": "RFC 2131 · RFC 3927"},
+            {"comp": "Wi-Fi", "type": "multi", "q": "Quelles mesures renforcent un réseau Wi-Fi ?", "opts": ["WPA3 ou WPA2/WPA3", "SSID invités dans un VLAN séparé", "Trames de gestion protégées (PMF)", "WEP pour la compatibilité", "Masquer le SSID comme seule protection"], "correct": [0, 1, 2], "exp": "WPA3, la séparation des invités et PMF apportent une vraie sécurité. WEP est cassé ; masquer le SSID ne protège pas, il reste visible dans les trames.", "srcLabel": "IEEE 802.11-2020"}
+        ];
+
+        // === LOGIQUE QCM ===
+        function isCorrectAnswer(item, ans) {
+            if (item.type === "multi") {
+                if (!Array.isArray(ans) || ans.length === 0) return false;
+                return ans.slice().sort().join(",") === item.correct.slice().sort().join(",");
+            }
+            return ans === item.correct;
+        }
+
+        let current = 0;
+        let answers = new Array(QUESTIONS.length).fill(null);
+        let locked = false;
+        let multiSelected = new Set();
+
+        const screenIntro = document.getElementById("screenIntro");
+        const screenQuiz = document.getElementById("screenQuiz");
+        const screenResults = document.getElementById("screenResults");
+        const topbar = document.getElementById("topbar");
+
+        document.getElementById("startBtn").addEventListener("click", () => {
+            screenIntro.classList.add("hidden");
+            screenQuiz.classList.remove("hidden");
+            topbar.classList.remove("hidden");
+            renderQuestion();
+        });
+
+        function renderQuestion() {
+            locked = false;
+            multiSelected = new Set();
+            const item = QUESTIONS[current];
+            const isMulti = item.type === "multi";
+            document.getElementById("compChip").textContent = item.comp;
+            document.getElementById("qNumLabel").textContent = "Q" + (current + 1) + "/" + QUESTIONS.length;
+            document.getElementById("qText").textContent = item.q;
+            document.getElementById("qHint").textContent = isMulti ? "Plusieurs réponses possibles — sélectionnez-les puis cliquez sur Valider." : "";
+            document.getElementById("progressFill").style.width = ((current) / QUESTIONS.length * 100) + "%";
+            document.getElementById("progressText").textContent = "Question " + (current + 1) + "/" + QUESTIONS.length;
+            const scoreSoFar = answers.filter((a, i) => a !== null && isCorrectAnswer(QUESTIONS[i], a)).length;
+            document.getElementById("scoreLiveText").textContent = "Score provisoire : " + scoreSoFar;
+
+            const explainBox = document.getElementById("explainBox");
+            explainBox.classList.remove("show");
+            explainBox.innerHTML = "";
+
+            const wrap = document.getElementById("optsWrap");
+            wrap.innerHTML = "";
+            const letters = ["A", "B", "C", "D", "E", "F", "G"];
+            item.opts.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "opt";
+                btn.innerHTML = '<span class="letter">' + letters[idx] + '</span><span>' + optText + '</span>';
+                btn.addEventListener("click", () => isMulti ? toggleMulti(idx, btn) : selectAnswer(idx));
+                wrap.appendChild(btn);
+            });
+
+            const validateBtn = document.getElementById("validateBtn");
+            if (isMulti) { validateBtn.classList.remove("hidden");
+                validateBtn.disabled = true; } else { validateBtn.classList.add("hidden"); }
+
+            document.getElementById("nextBtn").disabled = true;
+            document.getElementById("nextBtn").textContent = (current === QUESTIONS.length - 1) ? "Voir mon bilan →" : "Question suivante →";
+        }
+
+        function toggleMulti(idx, btn) {
+            if (locked) return;
+            if (multiSelected.has(idx)) { multiSelected.delete(idx);
+                btn.classList.remove("selected"); } else { multiSelected.add(idx);
+                btn.classList.add("selected"); }
+            document.getElementById("validateBtn").disabled = multiSelected.size === 0;
+        }
+
+        document.getElementById("validateBtn").addEventListener("click", () => {
+            if (locked || multiSelected.size === 0) return;
+            locked = true;
+            const item = QUESTIONS[current];
+            answers[current] = Array.from(multiSelected);
+            const correctSet = new Set(item.correct);
+            const opts = document.querySelectorAll("#optsWrap .opt");
+            opts.forEach((el, i) => {
+                el.classList.add("disabled");
+                const wasSelected = multiSelected.has(i);
+                const isCorrectOpt = correctSet.has(i);
+                if (isCorrectOpt && wasSelected) el.classList.add("correct");
+                else if (isCorrectOpt && !wasSelected) el.classList.add("missed");
+                else if (!isCorrectOpt && wasSelected) el.classList.add("incorrect");
+            });
+            const ok = isCorrectAnswer(item, answers[current]);
+            const explainBox = document.getElementById("explainBox");
+            explainBox.innerHTML = (ok ? "<b>✓ Bonne réponse.</b> " : "<b>✗ Réponse incomplète ou incorrecte.</b> ") + item.exp + '<span class="src">' + item.srcLabel + '</span>';
+            explainBox.classList.add("show");
+            document.getElementById("validateBtn").classList.add("hidden");
+            document.getElementById("nextBtn").disabled = false;
+        });
+
+        function selectAnswer(idx) {
+            if (locked) return;
+            locked = true;
+            answers[current] = idx;
+            const item = QUESTIONS[current];
+            const opts = document.querySelectorAll("#optsWrap .opt");
+            opts.forEach((el, i) => {
+                el.classList.add("disabled");
+                if (i === item.correct) el.classList.add("correct");
+                if (i === idx && idx !== item.correct) el.classList.add("incorrect");
+                if (i === idx) el.classList.add("selected");
+            });
+            const explainBox = document.getElementById("explainBox");
+            explainBox.innerHTML = (idx === item.correct ? "<b>✓ Bonne réponse.</b> " : "<b>✗ Réponse incorrecte.</b> ") + item.exp + '<span class="src">' + item.srcLabel + '</span>';
+            explainBox.classList.add("show");
+            document.getElementById("nextBtn").disabled = false;
+        }
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            current++;
+            if (current >= QUESTIONS.length) {
+                showResults();
+            } else {
+                renderQuestion();
+            }
+        });
+
+        function showResults() {
+            screenQuiz.classList.add("hidden");
+            topbar.classList.add("hidden");
+            screenResults.classList.remove("hidden");
+
+            const total = QUESTIONS.length;
+            const score = answers.filter((a, i) => isCorrectAnswer(QUESTIONS[i], a)).length;
+            const pct = Math.round(score / total * 100);
+
+            document.getElementById("scoreVal").textContent = score;
+            const circumference = 339;
+            const offset = circumference - (pct / 100) * circumference;
+            document.getElementById("gaugeCircle").style.strokeDashoffset = offset;
+
+            let levelLabel, levelDesc, levelColorVar;
+            if (pct >= 90) { levelLabel = "Trafic maîtrisé";
+                levelDesc = "Maîtrise solide : couches liaison et réseau.";
+                levelColorVar = "success"; } else if (pct >= 75) { levelLabel = "Bon niveau, quelques révisions ciblées";
+                levelDesc = "Reprenez les thèmes où le score est plus bas. Les questions à choix multiples sont souvent plus exigeantes.";
+                levelColorVar = "success"; } else if (pct >= 60) { levelLabel = "Niveau correct, à consolider";
+                levelDesc = "Certains protocoles restent fragiles. Révisez le corrigé.";
+                levelColorVar = "warning"; } else if (pct >= 40) { levelLabel = "Fragile — travail de fond requis";
+                levelDesc = "Trop d'écarts. Reprenez les fiches de l'Anatomy méthodiquement.";
+                levelColorVar = "danger"; } else { levelLabel = "À reprendre depuis le début";
+                levelDesc = "Revoyez l'ensemble (couches liaison et réseau) avant de retenter ce QCM.";
+                levelColorVar = "danger"; }
+
+            const badge = document.getElementById("levelBadge");
+            badge.textContent = levelLabel;
+            badge.style.background = "var(--" + levelColorVar + "-dim, var(--surface-2))";
+            badge.style.color = "var(--" + levelColorVar + ")";
+            badge.style.border = "1px solid var(--" + levelColorVar + ")";
+            document.getElementById("levelDesc").textContent = levelDesc;
+
+            const comps = COMPS;
+            const compStats = {};
+            comps.forEach(c => {
+                const idxs = QUESTIONS.map((q, i) => q.comp === c ? i : -1).filter(i => i >= 0);
+                const correctCount = idxs.filter(i => isCorrectAnswer(QUESTIONS[i], answers[i])).length;
+                compStats[c] = { correct: correctCount, total: idxs.length, pct: Math.round(correctCount / idxs.length *
+                        100) };
+            });
+
+            const barsWrap = document.getElementById("compBars");
+            barsWrap.innerHTML = "";
+            comps.forEach(c => {
+                const s = compStats[c];
+                const color = s.pct >= 75 ? "var(--success)" : s.pct >= 50 ? "var(--warning)" : "var(--danger)";
+                const row = document.createElement("div");
+                row.className = "barrow";
+                row.innerHTML = '<span class="lbl">' + c + '</span>' +
+                    '<span class="track"><span class="fill" style="width:' + s.pct + '%; background:' + color +
+                    ';"></span></span>' +
+                    '<span class="pct">' + s.correct + "/" + s.total + '</span>';
+                barsWrap.appendChild(row);
+            });
+
+            const sorted = comps.slice().sort((a, b) => compStats[b].pct - compStats[a].pct);
+            const strengths = sorted.filter(c => compStats[c].pct >= 65);
+            const weaknesses = sorted.filter(c => compStats[c].pct < 65);
+            const strengthsList = document.getElementById("strengthsList");
+            const weaknessesList = document.getElementById("weaknessesList");
+            strengthsList.innerHTML = "";
+            weaknessesList.innerHTML = "";
+            if (strengths.length === 0) {
+                strengthsList.innerHTML = "<li>Aucun thème au-dessus de 65% pour l'instant.</li>";
+            } else {
+                strengths.forEach(c => { const li = document.createElement("li");
+                    li.textContent = c + " (" + compStats[c].pct + "%)";
+                    strengthsList.appendChild(li); });
+            }
+            if (weaknesses.length === 0) {
+                weaknessesList.innerHTML = "<li>Aucune faiblesse marquée — tous les thèmes sont à 65% ou plus.</li>";
+            } else {
+                weaknesses.forEach(c => { const li = document.createElement("li");
+                    li.textContent = c + " (" + compStats[c].pct + "%)";
+                    weaknessesList.appendChild(li); });
+            }
+
+            renderReview("all");
+            document.querySelectorAll(".filterbtn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".filterbtn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    renderReview(btn.dataset.f);
+                });
+            });
+        }
+
+        function renderReview(filter) {
+            const list = document.getElementById("reviewList");
+            list.innerHTML = "";
+            const letters = ["A", "B", "C", "D", "E", "F", "G"];
+            QUESTIONS.forEach((item, i) => {
+                const ans = answers[i];
+                const isCorrect = isCorrectAnswer(item, ans);
+                if (filter === "wrong" && isCorrect) return;
+                if (COMPS.includes(filter) &&
+                    item.comp !== filter) return;
+                const div = document.createElement("div");
+                div.className = "reviewitem " + (isCorrect ? "right" : "wrong");
+                let yourAnswerText;
+                if (ans === null || (Array.isArray(ans) && ans.length === 0)) yourAnswerText = "(sans réponse)";
+                else if (Array.isArray(ans)) yourAnswerText = ans.slice().sort().map(x => letters[x] + ". " + item.opts[x])
+                    .join(" ; ");
+                else yourAnswerText = letters[ans] + ". " + item.opts[ans];
+                let correctText;
+                if (Array.isArray(item.correct)) correctText = item.correct.slice().sort().map(x => letters[x] + ". " + item
+                    .opts[x]).join(" ; ");
+                else correctText = letters[item.correct] + ". " + item.opts[item.correct];
+                div.innerHTML =
+                    '<div class="rtop"><span class="chip">' + item.comp + (item.type === "multi" ? " · choix multiples" :
+                        "") + '</span><span class="chip">' + (isCorrect ? "Correct" : "Erreur") + '</span></div>' +
+                    '<div class="rq">' + (i + 1) + ". " + item.q + '</div>' +
+                    '<div class="ryour" style="color:' + (isCorrect ? "var(--success)" : "var(--danger)") +
+                    '">Votre réponse : ' + yourAnswerText + '</div>' +
+                    (isCorrect ? "" : '<div class="rcorrect">Bonne réponse : ' + correctText + '</div>') +
+                    '<div class="rexp">' + item.exp + '</div>' +
+                    '<div class="rsrc">' + item.srcLabel + '</div>';
+                list.appendChild(div);
+            });
+        }
+
+        document.getElementById("restartBtn").addEventListener("click", () => {
+            current = 0;
+            answers = new Array(QUESTIONS.length).fill(null);
+            screenResults.classList.add("hidden");
+            screenIntro.classList.remove("hidden");
+        });
+    </script>
+</body>
+</html>

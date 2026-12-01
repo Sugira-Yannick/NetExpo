@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette NetExpo -->
+    <color name="brand">#080812</color>
+    <color name="accent">#4AF2C8</color>
+    <color name="background">#080812</color>
+</resources>

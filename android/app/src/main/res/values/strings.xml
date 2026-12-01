@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetExpo</string>
+    <string name="choose_file">Choisir un fichier</string>
+    <string name="download_started">Téléchargement lancé…</string>
+    <string name="no_app_for_link">Aucune application pour ouvrir ce lien</string>
+</resources>

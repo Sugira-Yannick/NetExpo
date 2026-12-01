@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schéma logique NetExpo — parcours du trafic internet</title>
+  <style>
+    :root{
+      --bg:#eef3f8;
+      --bg-deep:#dfe8f7;
+      --panel:rgba(255,255,255,.88);
+      --panel-strong:#ffffff;
+      --panel-dark:#0d1728;
+      --line:#94a3b8;
+      --text:#102033;
+      --muted:#52667c;
+      --brand:#123454;
+      --brand-2:#1d4ed8;
+      --brand-3:#7c3aed;
+      --wan:#2563eb;
+      --security:#dc2626;
+      --core:#7c3aed;
+      --server:#059669;
+      --wifi:#0284c7;
+      --access:#16a34a;
+      --dmz:#ea580c;
+      --user:#d97706;
+      --ok:#16a34a;
+      --warn:#b45309;
+      --shadow-xl:0 28px 80px rgba(15,23,42,.15);
+      --shadow:0 18px 45px rgba(15,23,42,.12);
+      --radius-xl:24px;
+      --radius-lg:18px;
+      --radius-md:14px;
+      --font-ui:"Segoe UI","Aptos","Helvetica Neue",Arial,sans-serif;
+      --font-title:"Aptos Display","Bahnschrift","Segoe UI",sans-serif;
+      --font-mono:"Cascadia Code","Consolas",monospace;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:var(--font-ui);
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37,99,235,.14), transparent 23%),
+        radial-gradient(circle at top right, rgba(124,58,237,.12), transparent 21%),
+        radial-gradient(circle at 50% 120%, rgba(21,128,61,.10), transparent 28%),
+        linear-gradient(180deg,#f9fbff 0%,var(--bg) 46%,var(--bg-deep) 100%);
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(37,99,235,.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,.028) 1px, transparent 1px);
+      background-size:38px 38px;
+      mask-image:linear-gradient(180deg, rgba(0,0,0,.2), transparent 72%);
+      pointer-events:none;
+      z-index:0;
+    }
+    .ambient{
+      position:fixed;
+      border-radius:999px;
+      filter:blur(90px);
+      opacity:.55;
+      pointer-events:none;
+      z-index:0;
+    }
+    .ambient-a{
+      top:48px;
+      left:48px;
+      width:260px;
+      height:260px;
+      background:rgba(37,99,235,.18);
+    }
+    .ambient-b{
+      top:110px;
+      right:34px;
+      width:240px;
+      height:240px;
+      background:rgba(124,58,237,.16);
+    }
+    .ambient-c{
+      bottom:14px;
+      left:34%;
+      width:340px;
+      height:220px;
+      background:rgba(21,128,61,.11);
+    }
+    .page{
+      position:relative;
+      z-index:1;
+      width:min(1540px,calc(100vw - 28px));
+      margin:12px auto 28px;
+      padding:18px;
+      border-radius:34px;
+      background:rgba(255,255,255,.45);
+      backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.72);
+      box-shadow:var(--shadow-xl);
+    }
+    .hero,.section,.decision{
+      background:var(--panel);
+      border:1px solid rgba(148,163,184,.18);
+      border-radius:30px;
+      box-shadow:0 10px 30px rgba(15,23,42,.06);
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1.35fr .9fr;
+      gap:18px;
+      padding:32px 34px;
+      margin-bottom:18px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(244,248,255,.92)),
+        linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.88));
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:auto -80px -120px auto;
+      width:280px;
+      height:280px;
+      border-radius:999px;
+      background:radial-gradient(circle, rgba(37,99,235,.18), transparent 66%);
+      pointer-events:none;
+    }
+    .hero h1{
+      margin:0 0 10px;
+      font-family:var(--font-title);
+      font-size:36px;
+      line-height:1.08;
+      letter-spacing:-.03em;
+      color:var(--brand);
+    }
+    .hero p{
+      margin:0;
+      font-size:15px;
+      line-height:1.65;
+      color:#3e546b;
+      max-width:84ch;
+    }
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:10px;
+      font:700 11px var(--font-mono);
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:#5f7590;
+    }
+    .eyebrow::before{
+      content:"";
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--wan),var(--core));
+      box-shadow:0 0 0 4px rgba(37,99,235,.08);
+    }
+    .badges,.tokens{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .badges{margin-top:16px}
+    .badge,.token{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      font-size:12px;
+      font-weight:700;
+      line-height:1.2;
+      white-space:nowrap;
+    }
+    .badge::before,.token::before{
+      content:"";
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:currentColor;
+      opacity:.9;
+    }
+    .badge-wan,.token-wan{background:rgba(37,99,235,.11);border-color:rgba(37,99,235,.16);color:#1d4ed8}
+    .badge-security,.token-security{background:rgba(220,38,38,.11);border-color:rgba(220,38,38,.16);color:#b91c1c}
+    .badge-core,.token-core{background:rgba(124,58,237,.11);border-color:rgba(124,58,237,.16);color:#6d28d9}
+    .badge-server,.token-server{background:rgba(5,150,105,.11);border-color:rgba(5,150,105,.16);color:#047857}
+    .badge-wifi,.token-wifi{background:rgba(2,132,199,.11);border-color:rgba(2,132,199,.16);color:#0369a1}
+    .badge-user,.token-user{background:rgba(217,119,6,.11);border-color:rgba(217,119,6,.16);color:#b45309}
+    .badge-neutral,.token-neutral{background:rgba(71,85,105,.11);border-color:rgba(71,85,105,.16);color:#475569}
+    .badge-ok,.token-ok{background:rgba(22,163,74,.11);border-color:rgba(22,163,74,.16);color:#15803d}
+    .token-port{background:rgba(217,119,6,.11);border:1px solid rgba(217,119,6,.16);color:#9a3412}
+    .token-vlan{background:rgba(2,132,199,.11);border:1px solid rgba(2,132,199,.16);color:#0c4a6e}
+    .token-ip{background:rgba(124,58,237,.11);border:1px solid rgba(124,58,237,.16);color:#6d28d9}
+    .token-vip{background:rgba(236,72,153,.11);border:1px solid rgba(236,72,153,.16);color:#be185d}
+    .token-deny{background:rgba(220,38,38,.11);border:1px solid rgba(220,38,38,.16);color:#b91c1c}
+    .token-note{background:rgba(71,85,105,.11);border:1px solid rgba(71,85,105,.16);color:#475569}
+    .hero-side{
+      display:grid;
+      gap:12px;
+    }
+    .meta-box,.note-box{
+      padding:16px 18px;
+      border-radius:18px;
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(148,163,184,.16);
+    }
+    .meta-box strong,.note-box strong{
+      display:block;
+      margin-bottom:6px;
+      color:#163c60;
+    }
+    .meta-box p,.note-box p{
+      margin:0;
+      color:#476077;
+      font-size:14px;
+      line-height:1.55;
+    }
+    .decision{
+      margin-bottom:18px;
+      padding:22px 24px;
+      background:linear-gradient(135deg, rgba(13,23,40,.96), rgba(18,52,84,.92) 55%, rgba(76,29,149,.9));
+      color:#e2e8f0;
+    }
+    .decision h2{
+      margin:0 0 10px;
+      color:#fff;
+      font-size:22px;
+      letter-spacing:-.02em;
+    }
+    .decision p{
+      margin:0;
+      font-size:14px;
+      line-height:1.65;
+      color:#d5dee9;
+    }
+    .section{
+      padding:20px;
+      margin-bottom:18px;
+    }
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      margin-bottom:14px;
+    }
+    .section-head h2{
+      margin:0 0 6px;
+      font-size:20px;
+      letter-spacing:-.02em;
+      color:#14314f;
+    }
+    .section-head p{
+      margin:0;
+      color:#42596f;
+      font-size:14px;
+      line-height:1.6;
+      max-width:92ch;
+    }
+    .section-title-tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 11px;
+      border-radius:999px;
+      background:rgba(37,99,235,.08);
+      border:1px solid rgba(37,99,235,.12);
+      color:#28517c;
+      font-size:12px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      white-space:nowrap;
+    }
+    .toolbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+      padding:10px 12px;
+      border-radius:16px;
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(148,163,184,.16);
+    }
+    .toolbar p{
+      margin:0;
+      color:#40566c;
+      font-size:13px;
+      line-height:1.45;
+    }
+    .zoom-controls{display:flex;gap:8px;flex-wrap:wrap}
+    .zoom-btn{
+      appearance:none;
+      border:1px solid rgba(37,99,235,.18);
+      background:#fff;
+      color:#1d4ed8;
+      border-radius:12px;
+      padding:9px 12px;
+      font:700 13px var(--font-ui);
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(37,99,235,.08);
+    }
+    .zoom-btn:hover{background:#f8fbff}
+    .diagram-viewport{
+      overflow:auto;
+      max-height:1020px;
+      border-radius:24px;
+      border:1px solid rgba(148,163,184,.18);
+      background:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at top left, rgba(37,99,235,.12), transparent 25%),
+        radial-gradient(circle at top right, rgba(124,58,237,.10), transparent 24%),
+        linear-gradient(180deg,#0d1728 0%, #13213a 100%);
+      background-size:28px 28px, 28px 28px, auto, auto, auto;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px rgba(15,23,42,.16);
+      cursor:grab;
+    }
+    .diagram-viewport:active{cursor:grabbing}
+    .diagram-stage{
+      transform-origin:top left;
+      transition:transform .16s ease;
+      width:fit-content;
+      min-width:100%;
+    }
+    svg{display:block;width:100%;height:auto}
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;
+    }
+    .card{
+      padding:16px;
+      border-radius:20px;
+      background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(247,250,255,.92));
+      border:1px solid rgba(148,163,184,.16);
+      box-shadow:0 12px 28px rgba(15,23,42,.06);
+    }
+    .card h3{
+      margin:0 0 8px;
+      font-size:16px;
+      color:#17476a;
+    }
+    .card p,.card li{
+      margin:0;
+      color:#40596f;
+      font-size:14px;
+      line-height:1.58;
+    }
+    .card ul{margin:10px 0 0;padding-left:18px}
+    .bay-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+      gap:16px;
+    }
+    .bay-card{
+      padding:16px;
+      border-radius:24px;
+      background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,250,255,.96));
+      border:1px solid rgba(148,163,184,.16);
+      box-shadow:0 16px 36px rgba(15,23,42,.08);
+    }
+    .bay-card h3{
+      margin:0 0 10px;
+      font-size:17px;
+      color:#14314f;
+    }
+    .bay-visual{
+      margin-bottom:12px;
+      overflow:auto;
+      border-radius:20px;
+      background:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(180deg,#0b1425,#111c31);
+      background-size:20px 20px, 20px 20px, auto;
+      padding:12px;
+      border:1px solid rgba(59,130,246,.12);
+    }
+    .bay-card p{
+      margin:0 0 10px;
+      color:#445a71;
+      font-size:14px;
+      line-height:1.55;
+    }
+    .legend{
+      display:grid;
+      gap:10px;
+    }
+    .legend-item{
+      display:grid;
+      grid-template-columns:14px 1fr;
+      gap:10px;
+      align-items:start;
+      padding:10px 12px;
+      border-radius:16px;
+      background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(247,250,255,.86));
+      border:1px solid rgba(148,163,184,.14);
+      font-size:13px;
+      color:#42596f;
+      line-height:1.5;
+    }
+    .swatch{
+      width:14px;
+      height:14px;
+      border-radius:4px;
+      margin-top:2px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    th,td{
+      padding:11px 12px;
+      border:1px solid rgba(148,163,184,.18);
+      text-align:left;
+      vertical-align:top;
+    }
+    th{
+      background:#e8eef7;
+      color:#1e293b;
+      font-size:12px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    tbody tr:nth-child(even) td{background:rgba(248,250,252,.82)}
+    tbody tr:hover td{background:rgba(236,243,251,.72)}
+    .table-wrap{
+      overflow:auto;
+      border-radius:22px;
+      border:1px solid rgba(148,163,184,.16);
+      background:rgba(255,255,255,.94);
+      box-shadow:0 14px 32px rgba(15,23,42,.05);
+    }
+    .final-note{
+      padding:18px 20px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#eef6ff,#f8fbff);
+      border:1px solid rgba(37,99,235,.14);
+      color:#284560;
+    }
+    .final-note p{
+      margin:0;
+      font-size:14px;
+      line-height:1.65;
+    }
+    .footer{
+      padding:12px 6px 0;
+      text-align:center;
+      color:#5f748d;
+      font-size:12px;
+      letter-spacing:.04em;
+    }
+    @media (max-width:1100px){
+      .hero{grid-template-columns:1fr}
+    }
+    @media (max-width:760px){
+      .page{width:calc(100vw - 16px);padding:12px}
+      .hero,.section,.decision{padding:18px}
+      .section-head,.toolbar{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+<style id="legend-style">
+#nf-legend-panel {
+  display: none;
+  position: absolute;
+  top: 12px; right: 12px;
+  z-index: 500;
+  width: 300px;
+  background: linear-gradient(145deg,#08112a,#0c1c38);
+  border: 1px solid rgba(0,212,255,.22);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+  font-family: 'Cascadia Code','Consolas',monospace;
+  animation: nf-fadein .2s ease;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+#nf-legend-panel.open { display: block; }
+.leg-section { margin-bottom: 14px; }
+.leg-title { font-size: 8px; letter-spacing: 2.5px; color: #00d4ff; opacity: .65; text-transform: uppercase; margin-bottom: 7px; font-weight: 700; }
+.leg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 8.5px; color: #c8d8ee; }
+.leg-zone { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; flex-shrink: 0; }
+.leg-link { width: 32px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+.leg-link-dash { width: 32px; height: 2px; border-radius: 2px; flex-shrink: 0; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px); }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid; }
+.leg-led { display: flex; gap: 3px; }
+.leg-led span { width: 6px; height: 6px; border-radius: 50%; }
+#nf-legend-btn { background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.3); color: #00d4ff; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 9px; cursor: pointer; transition: all .2s; letter-spacing: .5px; }
+#nf-legend-btn:hover { background: rgba(0,212,255,.2); }
+#nf-legend-btn.on { background: rgba(0,212,255,.25); border-color: #00d4ff; }
+#nf-export-btn { background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3); color: #a78bfa; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 9px; cursor: pointer; transition: all .2s; letter-spacing: .5px; }
+#nf-export-btn:hover { background: rgba(139,92,246,.25); }
+</style><!-- netexpo-theme --><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"><style id="netexpo-theme">
+:root{--nx-bg:#080812;--nx-bg2:#0d0d1e;--nx-bg3:#12122a;--nx-border:rgba(100,140,200,.18);--nx-border2:rgba(100,140,200,.35);--nx-p:#4af2c8;--nx-text:#c8d5e0;--nx-text2:#8899aa;--nx-text3:#445566;--nx-textb:#eef4ff;color-scheme:dark}
+html{background:#080812}
+body{min-height:100vh;background-attachment:fixed!important;}
+body{background:radial-gradient(ellipse at 20% 0%,rgba(74,242,200,.06),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(168,85,247,.06),transparent 50%),var(--nx-bg)!important;color:var(--nx-text)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#a855f7,#4af2c8,#ec4899);opacity:.85;pointer-events:none}
+h1,h2,h3{font-family:'Orbitron',sans-serif!important;letter-spacing:.04em}
+::selection{background:rgba(74,242,200,.25)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--nx-bg)}::-webkit-scrollbar-thumb{background:var(--nx-border2);border-radius:3px}
+
+:root{--bg:#080812;--bg-deep:#0d0d1e;--panel:rgba(13,13,30,.92);--panel-strong:#0d0d1e;--panel-dark:#080812;--line:rgba(100,140,200,.35);
+ --text:#c8d5e0;--muted:#8899aa;--brand:#eef4ff;--brand-2:#4af2c8;--brand-3:#a855f7;
+ --shadow-xl:0 0 0 1px rgba(100,140,200,.14),0 28px 80px rgba(0,0,0,.6);--shadow:0 0 0 1px rgba(100,140,200,.12),0 18px 45px rgba(0,0,0,.5);
+ --font-ui:'JetBrains Mono',Consolas,monospace;--font-title:'Orbitron',sans-serif;--font-mono:'JetBrains Mono',Consolas,monospace}
+body{background:radial-gradient(ellipse at 15% 0%,rgba(74,242,200,.07),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(168,85,247,.08),transparent 45%),#080812!important}
+.page{background:rgba(13,13,30,.55)!important;border:1px solid rgba(100,140,200,.18)!important;box-shadow:none!important}
+.hero{background:linear-gradient(135deg,rgba(13,13,30,.96),rgba(18,18,42,.94))!important;border:1px solid rgba(100,140,200,.22)!important}
+.hero h1,h1{color:#eef4ff!important;font-family:'Orbitron',sans-serif!important;letter-spacing:.02em!important}
+.hero p,.section-head p{color:#8899aa!important}
+.eyebrow{color:#4af2c8!important}
+.section-head h2{color:#eef4ff!important}
+.meta-box,.note-box,.card,.bay-card,.legend-item{background:linear-gradient(180deg,rgba(18,18,42,.95),rgba(13,13,30,.95))!important;border:1px solid rgba(100,140,200,.2)!important;box-shadow:none!important;color:#c8d5e0}
+.meta-box h3,.note-box h3,.card h3,.bay-card h3,.meta-box strong,.card strong{color:#eef4ff!important}
+.meta-box p,.note-box p,.card p,.bay-card p,.card li,.bay-card li{color:#a9b8c6!important}
+.decision{background:linear-gradient(135deg,rgba(8,8,18,.98),rgba(13,30,40,.95) 55%,rgba(60,20,110,.9))!important;border:1px solid rgba(74,242,200,.2)!important}
+.section-title-tag{background:rgba(74,242,200,.08)!important;border-color:rgba(74,242,200,.3)!important;color:#4af2c8!important}
+.toolbar:not(.nf-toolbar){background:rgba(13,13,30,.9)!important;border-color:rgba(100,140,200,.2)!important}
+.zoom-btn{background:#12122a!important;color:#4af2c8!important;border-color:rgba(74,242,200,.35)!important;box-shadow:none!important}
+.zoom-btn:hover{background:rgba(74,242,200,.12)!important}
+.badge,.token{background:rgba(74,242,200,.08)!important;border-color:rgba(74,242,200,.25)!important;color:#4af2c8!important}
+.badge-core{background:rgba(168,85,247,.1)!important;border-color:rgba(168,85,247,.35)!important;color:#c4a0ff!important}
+.badge-user{background:rgba(249,115,22,.1)!important;border-color:rgba(249,115,22,.35)!important;color:#fdba74!important}
+.badge-server{background:rgba(34,197,94,.1)!important;border-color:rgba(34,197,94,.35)!important;color:#86efac!important}
+.token-port{background:rgba(236,72,153,.1)!important;border-color:rgba(236,72,153,.3)!important;color:#f9a8d4!important}
+.table-wrap{background:#0d0d1e!important;border-color:rgba(100,140,200,.2)!important;box-shadow:none!important}
+.table-wrap th{background:#12122a!important;color:#4af2c8!important;font-family:'JetBrains Mono',monospace}
+.table-wrap td{color:#c8d5e0;border-color:rgba(100,140,200,.12)!important}
+.table-wrap tbody tr:nth-child(even) td{background:rgba(255,255,255,.02)!important}
+.table-wrap tbody tr:hover td{background:rgba(74,242,200,.06)!important}
+.final-note{background:linear-gradient(135deg,rgba(18,18,42,.95),rgba(13,13,30,.95))!important;border-color:rgba(74,242,200,.25)!important;color:#c8d5e0!important}
+.final-note a{color:#4af2c8!important}
+.note-box strong,.meta-box strong{color:#eef4ff!important}
+.note-box{border-color:rgba(239,68,68,.35)!important}.note-box strong{color:#fca5a5!important}
+.seq-panel th{background:transparent!important;color:#4af2c8!important}
+/* palette complète de l'Anatomy dans le schéma */
+.hero .badge:nth-of-type(1),.badges .badge:nth-child(1){background:rgba(6,182,212,.1)!important;border-color:rgba(6,182,212,.4)!important;color:#06b6d4!important}
+.badges .badge:nth-child(2){background:rgba(168,85,247,.1)!important;border-color:rgba(168,85,247,.4)!important;color:#a855f7!important}
+.badges .badge:nth-child(3){background:rgba(249,115,22,.1)!important;border-color:rgba(249,115,22,.4)!important;color:#f97316!important}
+.badges .badge:nth-child(4){background:rgba(34,197,94,.1)!important;border-color:rgba(34,197,94,.4)!important;color:#22c55e!important}
+.meta-box:nth-of-type(1){border-left:3px solid #4af2c8!important}.meta-box:nth-of-type(1) strong{color:#4af2c8!important}
+.meta-box:nth-of-type(2){border-left:3px solid #06b6d4!important}.meta-box:nth-of-type(2) strong{color:#06b6d4!important}
+.note-box{border-left:3px solid #ef4444!important}
+.decision{border-left:3px solid #a855f7!important}
+.decision h2{color:#a855f7!important}
+.section:nth-of-type(8n+1) .section-title-tag{--tc:#4af2c8}.section:nth-of-type(8n+2) .section-title-tag{--tc:#06b6d4}.section:nth-of-type(8n+3) .section-title-tag{--tc:#a855f7}
+.section:nth-of-type(8n+4) .section-title-tag{--tc:#f97316}.section:nth-of-type(8n+5) .section-title-tag{--tc:#22c55e}.section:nth-of-type(8n+6) .section-title-tag{--tc:#ec4899}.section:nth-of-type(8n+7) .section-title-tag{--tc:#eab308}
+.section-title-tag{color:var(--tc,#4af2c8)!important;border-color:color-mix(in srgb,var(--tc,#4af2c8) 45%,transparent)!important;background:color-mix(in srgb,var(--tc,#4af2c8) 10%,transparent)!important}
+.card:nth-child(8n+1),.bay-card:nth-child(8n+1){--zc:#ef4444}.card:nth-child(8n+2),.bay-card:nth-child(8n+2){--zc:#f97316}.card:nth-child(8n+3),.bay-card:nth-child(8n+3){--zc:#eab308}.card:nth-child(8n+4),.bay-card:nth-child(8n+4){--zc:#22c55e}
+.card:nth-child(8n+5),.bay-card:nth-child(8n+5){--zc:#06b6d4}.card:nth-child(8n+6),.bay-card:nth-child(8n+6){--zc:#a855f7}.card:nth-child(8n+7),.bay-card:nth-child(8n+7){--zc:#4af2c8}.card:nth-child(8n+8),.bay-card:nth-child(8n+8){--zc:#ec4899}
+.card,.bay-card{border-left:3px solid var(--zc)!important}
+.card h3,.bay-card h3{color:var(--zc)!important}
+.token-ip{background:rgba(6,182,212,.08)!important;border-color:rgba(6,182,212,.35)!important;color:#06b6d4!important}
+.token-port{background:rgba(236,72,153,.1)!important;border-color:rgba(236,72,153,.35)!important;color:#ec4899!important}
+.table-wrap th{color:#a855f7!important}
+#nf-seq-btn{color:#4af2c8!important;border-color:rgba(74,242,200,.5)!important}
+#nf-seq-step{color:#06b6d4!important;border-color:rgba(6,182,212,.45)!important}
+.final-note{border-left:3px solid #4af2c8!important}
+[data-zoom-action="reset"]{color:#ef4444!important;border-color:rgba(239,68,68,.45)!important}
+[data-zoom-action="in"],[data-zoom-action="out"]{color:#8899aa!important;border-color:rgba(100,140,200,.35)!important}
+</style><!-- /netexpo-theme -->
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="ambient ambient-c"></div>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Architecture de référence</span>
+        <h1>Schéma logique NetExpo — parcours du trafic internet</h1>
+        <p>
+          Ce schéma suit une requête web de bout en bout : le poste du réseau local obtient son adresse par DHCP, la box traduit les adresses (NAT)
+          et sort par le FAI, les opérateurs s'échangent les routes en BGP, le résolveur interroge la hiérarchie DNS, puis la connexion TCP,
+          la poignée de main TLS et l'échange HTTP atteignent le serveur web de l'hébergeur.
+        </p>
+        <div class="badges">
+          <span class="badge badge-wifi">Réseau local 192.168.1.0/24</span>
+          <span class="badge badge-core">3 systèmes autonomes</span>
+          <span class="badge badge-user">Hiérarchie DNS complète</span>
+          <span class="badge badge-server">Hébergeur 203.0.113.0/24</span>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="meta-box">
+          <strong>Objectif</strong>
+          <p>Voir où passe chaque protocole pour maîtriser le trafic : ce qui reste dans le réseau local, ce qui traverse les opérateurs et ce qui atteint les serveurs.</p>
+        </div>
+        <div class="meta-box">
+          <strong>Adressage</strong>
+          <p>Toutes les adresses publiques et numéros d'AS sont des plages réservées à la documentation (RFC 5737, RFC 5398) : le schéma est réaliste sans viser de vrais équipements.</p>
+        </div>
+        <div class="note-box">
+          <strong>Point de vigilance</strong>
+          <p>Le NAT de la box masque les adresses privées, mais il ne remplace pas un filtrage : SMB, RTSP et l'administration doivent rester confinés au réseau local.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="decision">
+      <h2>Lecture du parcours</h2>
+      <p>
+        Une page web demande quatre étapes avant le premier octet utile : résolution DNS (racine, TLD, serveur faisant autorité),
+        ouverture TCP en trois paquets, poignée de main TLS, puis requête HTTP. Les filtres par protocole ci-dessous isolent chacun de ces chemins,
+        et le bouton « Rejouer la requête web » anime les paquets nœud par nœud.
+      </p>
+    </section>
+
+    <section class="section">
+<style id="nf-style">
+@keyframes nf-dash   { to { stroke-dashoffset: 0; } }
+@keyframes nf-wifi   { 0%{r:5;opacity:.85} 100%{r:36;opacity:0} }
+@keyframes nf-led    { 0%,100%{opacity:1;filter:drop-shadow(0 0 3px currentColor)} 50%{opacity:.2;filter:none} }
+@keyframes nf-ha     { 0%,100%{opacity:.9;stroke-width:2.5} 50%{opacity:.25;stroke-width:1} }
+@keyframes nf-scan   { 0%{transform:translateY(-4%)} 100%{transform:translateY(104%)} }
+@keyframes nf-fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+.nf-vp{overflow:auto;max-height:1020px;border-radius:24px;border:1px solid rgba(148,163,184,.12);
+  background:#060c18;background-image:linear-gradient(rgba(0,212,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.02) 1px,transparent 1px);
+  background-size:34px 34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 24px 56px rgba(0,0,0,.5);cursor:grab;position:relative}
+.nf-vp:active{cursor:grabbing}
+.nf-scanline{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.nf-scanline::after{content:'';position:absolute;left:0;right:0;height:100px;background:linear-gradient(transparent,rgba(0,212,255,.022),transparent);animation:nf-scan 7s linear infinite}
+
+.nf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:10px 16px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(0,212,255,.08);flex-wrap:wrap}
+.nf-vlan-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.nf-vlan-lbl{font-size:9.5px;color:#3d5a78;font-family:monospace;letter-spacing:.12em;text-transform:uppercase;margin-right:2px;flex-shrink:0}
+.nf-vpill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#4a6a8a;font-family:monospace;font-size:8.5px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nf-vpill .vd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.nf-vpill:hover{background:rgba(255,255,255,.06);color:var(--vc,#00d4ff)}
+.nf-vpill.on{background:color-mix(in srgb,var(--vc,#00d4ff) 14%,transparent);border-color:var(--vc,#00d4ff);color:var(--vc,#00d4ff)}
+
+#nf-tip{display:none;position:fixed;z-index:9999;background:linear-gradient(145deg,#08112a,#0c1c38);border:1px solid rgba(0,212,255,.22);border-radius:14px;padding:14px 16px;min-width:248px;max-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04);font-family:monospace;color:#c8d8ee;pointer-events:none;animation:nf-fadein .15s ease}
+#nf-tip .th{font-size:8px;letter-spacing:2.5px;color:#00d4ff;margin-bottom:6px;text-transform:uppercase;opacity:.7}
+#nf-tip .tn{font-size:13px;font-weight:700;color:#e8f4ff;margin-bottom:2px}
+#nf-tip .tr{font-size:9px;color:#4a6a8a;margin-bottom:9px}
+#nf-tip .td{display:flex;justify-content:space-between;gap:8px;font-size:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+#nf-tip .td:last-child{border-bottom:none}
+#nf-tip .tk{color:#3d5a78}
+#nf-tip .tv{color:#88bbdd;text-align:right;font-size:7.5px}
+#nf-tip .tvl{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.06)}
+#nf-tip .vc{padding:2px 6px;border-radius:3px;font-size:7px;border:1px solid}
+
+.nf-node{cursor:pointer}
+.nf-node .nf-nb{transition:filter .2s}
+.nf-node:hover .nf-nb{filter:brightness(1.4) drop-shadow(0 0 10px var(--nc,#00d4ff))}
+.nf-node.sel .nf-nb{filter:brightness(1.65) drop-shadow(0 0 20px var(--nc,#00d4ff))}
+
+.led-g{animation:nf-led 2.1s ease-in-out infinite;color:#22c55e}
+.led-a{animation:nf-led 3.3s ease-in-out infinite .8s;color:#f59e0b}
+.led-b{animation:nf-led 1.6s ease-in-out infinite .4s;color:#3b82f6}
+
+.wr1{animation:nf-wifi 2.4s ease-out infinite}
+.wr2{animation:nf-wifi 2.4s ease-out .8s infinite}
+.wr3{animation:nf-wifi 2.4s ease-out 1.6s infinite}
+
+.lf-wan {stroke-dasharray:14 9;stroke-dashoffset:23;animation:nf-dash .6s linear infinite}
+.lf-sec {stroke-dasharray:11 7;stroke-dashoffset:18;animation:nf-dash .85s linear infinite}
+.lf-sec2{stroke-dasharray:7 11;stroke-dashoffset:18;animation:nf-dash 1.7s linear infinite}
+.lf-core{stroke-dasharray:14 8;stroke-dashoffset:22;animation:nf-dash .75s linear infinite}
+.lf-ec  {stroke-dasharray:16 6;stroke-dashoffset:22;animation:nf-dash .6s linear infinite}
+.lf-dmz {stroke-dasharray:9 9;stroke-dashoffset:18;animation:nf-dash 1.2s linear infinite}
+.lf-wifi{stroke-dasharray:6 13;stroke-dashoffset:19;animation:nf-dash 1.6s linear infinite}
+.lf-bkh {stroke-dasharray:5 15;stroke-dashoffset:20;animation:nf-dash 2.2s linear infinite}
+.lf-eth {stroke-dasharray:12 6;stroke-dashoffset:18;animation:nf-dash .65s linear infinite}
+.lf-ha  {stroke-dasharray:5 5;animation:nf-ha 1s ease-in-out infinite}
+.lf-acc {stroke-dasharray:10 8;stroke-dashoffset:18;animation:nf-dash 1.0s linear infinite}
+
+.vdim{opacity:.04!important;transition:opacity .35s}
+.vhigh{opacity:1!important;transition:opacity .35s}
+</style>
+<style>
+.seq-panel{margin-top:14px;border-radius:18px;background:#060c18;border:1px solid rgba(0,212,255,.1);padding:14px 16px;color:#88bbdd;font-family:monospace;font-size:11px}
+.seq-panel .seq-cap{color:#e8f4ff;font-size:12px;margin-bottom:8px;min-height:18px}
+.seq-panel table{width:100%;border-collapse:collapse}
+.seq-panel th{color:#3d5a78;font-size:9px;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.seq-panel td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.04);color:#88bbdd}
+.seq-panel tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.nf-toolbar.toolbar{background:#060c18;border-color:rgba(0,212,255,.12)}
+.nf-vpill{font-size:10px;padding:4px 9px;color:#7896b4}
+.seq-panel tr.cur td{background:rgba(0,212,255,.08);color:#e8f4ff}
+#nf-seq-btn,#nf-seq-step{}
+</style>
+      <div class="section-head">
+        <div>
+          <h2>Vue logique détaillée</h2>
+          <p>Réseau local · box NAT/DHCP · FAI, transit et hébergeur reliés en BGP · hiérarchie DNS · serveurs web, application, proxy et messagerie</p>
+        </div>
+        <span class="section-title-tag">Vue technique interactive</span>
+      </div>
+    <div class="nf-toolbar toolbar">
+      <div class="nf-vlan-strip">
+        <span class="nf-vlan-lbl">Protocole</span>
+        <button class="nf-vpill on" data-v="all" style="--vc:#c8d8ee">Tous</button>
+        <button class="nf-vpill" data-v="dns" style="--vc:#f97316"><span class="vd" style="background:#f97316"></span>DNS</button>
+        <button class="nf-vpill" data-v="tcp" style="--vc:#3b82f6"><span class="vd" style="background:#3b82f6"></span>TCP</button>
+        <button class="nf-vpill" data-v="tls" style="--vc:#10b981"><span class="vd" style="background:#10b981"></span>TLS</button>
+        <button class="nf-vpill" data-v="http" style="--vc:#00d4ff"><span class="vd" style="background:#00d4ff"></span>HTTP</button>
+        <button class="nf-vpill" data-v="bgp" style="--vc:#8b5cf6"><span class="vd" style="background:#8b5cf6"></span>BGP</button>
+        <button class="nf-vpill" data-v="dhcp" style="--vc:#22c55e"><span class="vd" style="background:#22c55e"></span>DHCP</button>
+        <button class="nf-vpill" data-v="arp" style="--vc:#94a3b8"><span class="vd" style="background:#94a3b8"></span>ARP</button>
+        <button class="nf-vpill" data-v="smb" style="--vc:#a78bfa"><span class="vd" style="background:#a78bfa"></span>SMB</button>
+        <button class="nf-vpill" data-v="rtsp" style="--vc:#f472b6"><span class="vd" style="background:#f472b6"></span>RTSP</button>
+        <button class="nf-vpill" data-v="igmp" style="--vc:#fbbf24"><span class="vd" style="background:#fbbf24"></span>IGMP</button>
+        <button class="nf-vpill" data-v="smtp" style="--vc:#ec4899"><span class="vd" style="background:#ec4899"></span>SMTP</button>
+      </div>
+      <div class="zoom-controls" style="display:flex;align-items:center;gap:6px">
+        <button class="zoom-btn" type="button" id="nf-seq-btn">▶ Rejouer la requête web</button>
+        <button class="zoom-btn" type="button" id="nf-seq-step">Étape ▶</button>
+        <button class="zoom-btn" type="button" data-zoom-action="out">− Zoom</button>
+        <button class="zoom-btn" type="button" data-zoom-action="reset">⊡ Reset</button>
+        <button class="zoom-btn" type="button" data-zoom-action="in">+ Zoom</button>
+        <button id="nf-legend-btn" onclick="document.getElementById('nf-legend-panel').classList.toggle('open');this.classList.toggle('on')">⊞ Légende</button>
+        <button id="nf-export-btn" onclick="nfExportPDF()">⤓ Export PDF</button>
+      </div>
+    </div>
+      <div class="diagram-viewport nf-vp" id="diagramViewport" style="position:relative">
+        <div class="nf-scanline"></div>
+        <div id="nf-tip"></div>
+<div id="nf-legend-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="color:#00d4ff;font-size:10px;font-weight:700;letter-spacing:2px">LÉGENDE</span>
+    <button onclick="document.getElementById('nf-legend-panel').classList.remove('open');document.getElementById('nf-legend-btn').classList.remove('on')"
+      style="background:none;border:none;color:#4a6a8a;cursor:pointer;font-size:14px;line-height:1">✕</button>
+  </div>
+  <div class="leg-section">
+    <div class="leg-title">Zones</div>
+    <div class="leg-row"><div class="leg-zone" style="background:rgba(2,132,199,.08);border-color:#0284c7"></div>Réseau local — poste, box, switch</div>
+    <div class="leg-row"><div class="leg-zone" style="background:rgba(139,92,246,.08);border-color:#8b5cf6"></div>Opérateurs — routage BGP</div>
+    <div class="leg-row"><div class="leg-zone" style="background:rgba(249,115,22,.08);border-color:#f97316"></div>Hiérarchie DNS</div>
+    <div class="leg-row"><div class="leg-zone" style="background:rgba(16,185,129,.08);border-color:#10b981"></div>Hébergeur — serveurs</div>
+  </div>
+  <div class="leg-section">
+    <div class="leg-title">Interactions</div>
+    <div class="leg-row" style="color:#88bbdd">🖱 Survol = détails techniques</div>
+    <div class="leg-row" style="color:#88bbdd">🖱 Clic = épingler le panneau</div>
+    <div class="leg-row" style="color:#88bbdd">🏷 Protocole = filtrer les chemins</div>
+    <div class="leg-row" style="color:#88bbdd">▶ Rejouer = animer la requête web</div>
+    <div class="leg-row" style="color:#88bbdd">⊡ Zoom · ↔ Glisser = naviguer</div>
+  </div>
+</div>
+        <div class="diagram-stage" id="diagramStage">
+<svg viewBox="0 0 1600 910" id="nf-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Vue logique NetExpo — du client au serveur web">
+<defs>
+  <filter id="fblur4"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="fblur16"><feGaussianBlur stdDeviation="16"/></filter>
+  <radialGradient id="gz-hyb"><stop offset="0%" stop-color="#061018"/><stop offset="100%" stop-color="#050608"/></radialGradient>
+  <radialGradient id="gz-prod"><stop offset="0%" stop-color="#090c1e"/><stop offset="100%" stop-color="#050608"/></radialGradient>
+  <radialGradient id="gz-dmz"><stop offset="0%" stop-color="#1a0d04"/><stop offset="100%" stop-color="#080505"/></radialGradient>
+  <radialGradient id="gz-srv"><stop offset="0%" stop-color="#04140e"/><stop offset="100%" stop-color="#050608"/></radialGradient>
+</defs>
+<ellipse cx="240" cy="560" rx="230" ry="320" fill="#0284c7" opacity=".04" filter="url(#fblur16)"/><ellipse cx="740" cy="380" rx="260" ry="140" fill="#8b5cf6" opacity=".04" filter="url(#fblur16)"/><ellipse cx="740" cy="700" rx="260" ry="180" fill="#f97316" opacity=".035" filter="url(#fblur16)"/><ellipse cx="1300" cy="450" rx="280" ry="200" fill="#10b981" opacity=".035" filter="url(#fblur16)"/>
+<rect x="20" y="250" width="440" height="640" rx="22" fill="url(#gz-hyb)" stroke="#0284c7" stroke-width="1.5" stroke-opacity=".28"/><text x="40" y="277" fill="#0284c7" font-size="9" font-family="monospace" letter-spacing="3" opacity=".55" font-weight="700">RÉSEAU LOCAL · 192.168.1.0/24</text>
+<rect x="480" y="250" width="520" height="250" rx="22" fill="url(#gz-prod)" stroke="#8b5cf6" stroke-width="1.5" stroke-opacity=".28"/><text x="500" y="277" fill="#8b5cf6" font-size="9" font-family="monospace" letter-spacing="3" opacity=".55" font-weight="700">OPÉRATEURS · ROUTAGE BGP</text>
+<rect x="480" y="520" width="520" height="370" rx="22" fill="url(#gz-dmz)" stroke="#f97316" stroke-width="1.5" stroke-opacity=".28"/><text x="500" y="547" fill="#f97316" font-size="9" font-family="monospace" letter-spacing="3" opacity=".55" font-weight="700">HIÉRARCHIE DNS</text>
+<rect x="1020" y="250" width="560" height="400" rx="22" fill="url(#gz-srv)" stroke="#10b981" stroke-width="1.5" stroke-opacity=".28"/><text x="1040" y="277" fill="#10b981" font-size="9" font-family="monospace" letter-spacing="3" opacity=".55" font-weight="700">HÉBERGEUR · 203.0.113.0/24</text>
+<g class="nf-node" data-id="internet" data-vlans="dns,tcp,tls,http,bgp,smtp" style="--nc:#00d4ff" transform="translate(800,110)">
+  <ellipse cx="0" cy="0" rx="260" ry="60" fill="#00d4ff" opacity=".04" filter="url(#fblur16)"/>
+  <path d="M-185,10 Q-185,-38 -140,-36 Q-128,-56 -90,-50 Q-68,-66 -30,-52 Q-6,-68 22,-52 Q50,-68 78,-44 Q108,-46 114,-22 Q130,-16 126,8 Q126,24 102,32 L-172,32 Q-188,28 -185,10 Z" fill="#0c1a2e" stroke="#00d4ff" stroke-width="1.4" class="nf-nb"/>
+  <text x="-30" y="0" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="monospace" font-weight="700" letter-spacing="2">INTERNET</text>
+  <text x="-30" y="18" fill="#4a6a8a" font-size="8.5" text-anchor="middle" font-family="monospace">AS 64500 · AS 64510 · AS 64511</text>
+</g>
+<g data-vlans="tcp,tls,http,bgp,smtp,dns"><path id="lk-cloud" d="M770,142 L740,380" fill="none" stroke="#00d4ff" stroke-width="2" class="lf-wan"/></g>
+<g data-vlans="dns,tcp,tls,http,dhcp,arp"><path id="lk-0" d="M130,380 L330,380" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-opacity=".85" class="lf-wifi"/><circle r="3.2" fill="#3b82f6" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.0s" begin="0.0s" repeatCount="indefinite"><mpath href="#lk-0"/></animateMotion></circle><text x="230.0" y="372.0" fill="#3b82f6" font-size="8" text-anchor="middle" font-family="monospace" opacity=".8">Wi-Fi / Ethernet</text></g>
+<g data-vlans="dhcp,arp"><path id="lk-1" d="M130,560 L330,560" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-opacity=".85" class="lf-wifi"/><circle r="3.2" fill="#38bdf8" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.3s" begin="0.3s" repeatCount="indefinite"><mpath href="#lk-1"/></animateMotion></circle></g>
+<g data-vlans="arp,dhcp,smb,rtsp,igmp"><path id="lk-2" d="M330,560 L330,380" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-opacity=".85" class="lf-eth"/><circle r="3.2" fill="#22c55e" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.6s" begin="0.6s" repeatCount="indefinite"><mpath href="#lk-2"/></animateMotion></circle></g>
+<g data-vlans="smb,arp"><path id="lk-3" d="M130,740 L330,560" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-opacity=".85" class="lf-acc"/><circle r="3.2" fill="#a78bfa" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.9s" begin="0.9s" repeatCount="indefinite"><mpath href="#lk-3"/></animateMotion></circle></g>
+<g data-vlans="rtsp,arp"><path id="lk-4" d="M330,740 L330,560" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-opacity=".85" class="lf-acc"/><circle r="3.2" fill="#f472b6" opacity=".9" filter="url(#fblur4)"><animateMotion dur="3.2s" begin="0.0s" repeatCount="indefinite"><mpath href="#lk-4"/></animateMotion></circle></g>
+<g data-vlans="igmp"><path id="lk-5" d="M230,840 L330,560" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-opacity=".85" class="lf-acc"/><circle r="3.2" fill="#fbbf24" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.0s" begin="0.3s" repeatCount="indefinite"><mpath href="#lk-5"/></animateMotion></circle></g>
+<g data-vlans="dns,tcp,tls,http,bgp"><path id="lk-6" d="M330,380 L580,410" fill="none" stroke="#00d4ff" stroke-width="2.2" stroke-opacity=".85" class="lf-wan"/><circle r="3.2" fill="#00d4ff" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.3s" begin="0.6s" repeatCount="indefinite"><mpath href="#lk-6"/></animateMotion></circle><text x="455.0" y="387.0" fill="#00d4ff" font-size="8" text-anchor="middle" font-family="monospace" opacity=".8">PPPoE · NAT</text></g>
+<g data-vlans="tcp,tls,http,bgp"><path id="lk-7" d="M580,410 L740,410" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-opacity=".85" class="lf-core"/><circle r="3.2" fill="#8b5cf6" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.6s" begin="0.9s" repeatCount="indefinite"><mpath href="#lk-7"/></animateMotion></circle><text x="660.0" y="402.0" fill="#8b5cf6" font-size="8" text-anchor="middle" font-family="monospace" opacity=".8">BGP</text></g>
+<g data-vlans="tcp,tls,http,bgp,smtp"><path id="lk-8" d="M740,410 L900,410" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-opacity=".85" class="lf-core"/><circle r="3.2" fill="#8b5cf6" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.9s" begin="0.0s" repeatCount="indefinite"><mpath href="#lk-8"/></animateMotion></circle><text x="820.0" y="402.0" fill="#8b5cf6" font-size="8" text-anchor="middle" font-family="monospace" opacity=".8">BGP</text></g>
+<g data-vlans="tcp,tls,http"><path id="lk-9" d="M900,410 L1150,380" fill="none" stroke="#10b981" stroke-width="2.2" stroke-opacity=".85" class="lf-eth"/><circle r="3.2" fill="#10b981" opacity=".9" filter="url(#fblur4)"><animateMotion dur="3.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#lk-9"/></animateMotion></circle></g>
+<g data-vlans="http"><path id="lk-10" d="M1150,380 L1400,380" fill="none" stroke="#10b981" stroke-width="2.2" stroke-opacity=".85" class="lf-acc"/><circle r="3.2" fill="#10b981" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.0s" begin="0.6s" repeatCount="indefinite"><mpath href="#lk-10"/></animateMotion></circle></g>
+<g data-vlans="http,tls"><path id="lk-11" d="M900,410 L1150,560" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-opacity=".85" class="lf-eth"/><circle r="3.2" fill="#06b6d4" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.3s" begin="0.9s" repeatCount="indefinite"><mpath href="#lk-11"/></animateMotion></circle></g>
+<g data-vlans="smtp,tls"><path id="lk-12" d="M900,410 L1400,560" fill="none" stroke="#ec4899" stroke-width="2.2" stroke-opacity=".85" class="lf-eth"/><circle r="3.2" fill="#ec4899" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.6s" begin="0.0s" repeatCount="indefinite"><mpath href="#lk-12"/></animateMotion></circle></g>
+<g data-vlans="dns"><path id="lk-13" d="M580,410 L580,660" fill="none" stroke="#f97316" stroke-width="2.2" stroke-opacity=".85" class="lf-dmz"/><circle r="3.2" fill="#f97316" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.9s" begin="0.3s" repeatCount="indefinite"><mpath href="#lk-13"/></animateMotion></circle><text x="580.0" y="527.0" fill="#f97316" font-size="8" text-anchor="middle" font-family="monospace" opacity=".8">UDP 53</text></g>
+<g data-vlans="dns"><path id="lk-14" d="M580,660 L740,660" fill="none" stroke="#f97316" stroke-width="2.2" stroke-opacity=".85" class="lf-dmz"/><circle r="3.2" fill="#f97316" opacity=".9" filter="url(#fblur4)"><animateMotion dur="3.2s" begin="0.6s" repeatCount="indefinite"><mpath href="#lk-14"/></animateMotion></circle></g>
+<g data-vlans="dns"><path id="lk-15" d="M580,660 L900,660" fill="none" stroke="#f97316" stroke-width="2.2" stroke-opacity=".85" class="lf-dmz"/><circle r="3.2" fill="#f97316" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.0s" begin="0.9s" repeatCount="indefinite"><mpath href="#lk-15"/></animateMotion></circle></g>
+<g data-vlans="dns"><path id="lk-16" d="M580,660 L740,810" fill="none" stroke="#f97316" stroke-width="2.2" stroke-opacity=".85" class="lf-dmz"/><circle r="3.2" fill="#f97316" opacity=".9" filter="url(#fblur4)"><animateMotion dur="2.3s" begin="0.0s" repeatCount="indefinite"><mpath href="#lk-16"/></animateMotion></circle></g>
+<g class="nf-node" data-id="client" data-vlans="dns,tcp,tls,http,dhcp,arp" style="--nc:#3b82f6" transform="translate(130,380)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#3b82f6" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#3b82f6" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#3b82f6" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#3b82f6" font-size="12" text-anchor="middle" font-family="monospace">💻</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Client</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.168.1.10</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="ap" data-vlans="dhcp,arp" style="--nc:#38bdf8" transform="translate(130,560)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#38bdf8" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#38bdf8" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#38bdf8" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#38bdf8" font-size="12" text-anchor="middle" font-family="monospace">📶</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Point d'accès Wi-Fi</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">SSID MAISON</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="box" data-vlans="dns,tcp,tls,http,dhcp,arp,bgp" style="--nc:#00d4ff" transform="translate(330,380)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#00d4ff" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#00d4ff" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#00d4ff" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#00d4ff" font-size="12" text-anchor="middle" font-family="monospace">⇄</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Box / routeur</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.168.1.1</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="switch" data-vlans="arp,dhcp,smb,rtsp,igmp" style="--nc:#22c55e" transform="translate(330,560)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#22c55e" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#22c55e" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#22c55e" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#22c55e" font-size="12" text-anchor="middle" font-family="monospace">⇆</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Commutateur</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">8 ports</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="files" data-vlans="smb,arp" style="--nc:#a78bfa" transform="translate(130,740)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#a78bfa" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#a78bfa" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#a78bfa" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#a78bfa" font-size="12" text-anchor="middle" font-family="monospace">▤</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur de fichiers</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.168.1.20</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="cam" data-vlans="rtsp,arp" style="--nc:#f472b6" transform="translate(330,740)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#f472b6" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#f472b6" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#f472b6" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#f472b6" font-size="12" text-anchor="middle" font-family="monospace">◉</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Caméra IP</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.168.1.64</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="tv" data-vlans="igmp,arp" style="--nc:#fbbf24" transform="translate(230,840)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#fbbf24" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#fbbf24" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#fbbf24" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#fbbf24" font-size="12" text-anchor="middle" font-family="monospace">▭</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Box TV</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.168.1.30</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="isp" data-vlans="dns,tcp,tls,http,bgp" style="--nc:#8b5cf6" transform="translate(580,410)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#8b5cf6" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#8b5cf6" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#8b5cf6" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#8b5cf6" font-size="12" text-anchor="middle" font-family="monospace">⇄</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Routeur du FAI</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">AS 64500</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="transit" data-vlans="tcp,tls,http,bgp" style="--nc:#8b5cf6" transform="translate(740,410)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#8b5cf6" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#8b5cf6" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#8b5cf6" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#8b5cf6" font-size="12" text-anchor="middle" font-family="monospace">⇄</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Routeur de transit</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">AS 64510</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="hostr" data-vlans="tcp,tls,http,bgp,smtp" style="--nc:#8b5cf6" transform="translate(900,410)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#8b5cf6" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#8b5cf6" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#8b5cf6" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#8b5cf6" font-size="12" text-anchor="middle" font-family="monospace">⇄</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Routeur de l'hébergeur</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">AS 64511</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="resolver" data-vlans="dns" style="--nc:#f97316" transform="translate(580,660)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#f97316" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#f97316" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#f97316" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#f97316" font-size="12" text-anchor="middle" font-family="monospace">◎</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Résolveur DNS</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">8.8.8.8</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="root" data-vlans="dns" style="--nc:#f97316" transform="translate(740,660)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#f97316" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#f97316" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#f97316" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#f97316" font-size="12" text-anchor="middle" font-family="monospace">◎</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur racine</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">198.41.0.4</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="tld" data-vlans="dns" style="--nc:#f97316" transform="translate(900,660)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#f97316" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#f97316" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#f97316" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#f97316" font-size="12" text-anchor="middle" font-family="monospace">◎</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur TLD .com</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.5.6.30</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="auth" data-vlans="dns" style="--nc:#f97316" transform="translate(740,810)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#f97316" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#f97316" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#f97316" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#f97316" font-size="12" text-anchor="middle" font-family="monospace">◎</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur faisant autorité</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">198.51.100.53</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="web" data-vlans="tcp,tls,http" style="--nc:#10b981" transform="translate(1150,380)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#10b981" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#10b981" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#10b981" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#10b981" font-size="12" text-anchor="middle" font-family="monospace">▤</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur web</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">203.0.113.10</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="app" data-vlans="http" style="--nc:#10b981" transform="translate(1400,380)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#10b981" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#10b981" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#10b981" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#10b981" font-size="12" text-anchor="middle" font-family="monospace">▤</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur d'application</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">10.0.0.20</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="proxy" data-vlans="http,tls" style="--nc:#06b6d4" transform="translate(1150,560)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#06b6d4" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#06b6d4" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#06b6d4" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#06b6d4" font-size="12" text-anchor="middle" font-family="monospace">▤</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Proxy</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">192.0.2.80</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<g class="nf-node" data-id="mail" data-vlans="smtp,tls,dns" style="--nc:#ec4899" transform="translate(1400,560)">
+  <ellipse cx="0" cy="0" rx="105" ry="50" fill="#ec4899" opacity=".05" filter="url(#fblur16)"/>
+  <rect x="-75.0" y="-31.0" width="150" height="62" rx="11" fill="#0c1420" stroke="#ec4899" stroke-width="1.6" class="nf-nb"/>
+  <rect x="-69.0" y="-25.0" width="22" height="22" rx="5" fill="#ec4899" opacity=".18"/>
+  <text x="-58.0" y="-9.0" fill="#ec4899" font-size="12" text-anchor="middle" font-family="monospace">▤</text>
+  <text x="-41.0" y="-10.0" fill="#e8f4ff" font-size="10.5" font-family="Segoe UI,Arial" font-weight="700">Serveur de messagerie</text>
+  <text x="0" y="19.0" fill="#88bbdd" font-size="9" text-anchor="middle" font-family="monospace">198.51.100.25</text>
+  <circle cx="65.0" cy="-21.0" r="2.6" fill="#22c55e" class="led-g"/>
+</g>
+<circle id="seq-pkt" r="9" cx="0" cy="0" fill="#00d4ff" opacity="0" filter="url(#fblur4)"/><circle id="seq-pkt2" r="5" cx="0" cy="0" fill="#ffffff" opacity="0"/>
+</svg>
+        </div>
+      </div>
+      <div class="seq-panel">
+        <div class="seq-cap" id="seq-cap">Cliquez sur « Rejouer la requête web » ou « Étape » pour suivre les paquets.</div>
+        <table><thead><tr><th>N°</th><th>Protocole</th><th>Source</th><th>Destination</th><th>Info</th></tr></thead><tbody id="seq-log"></tbody></table>
+      </div>
+<script>
+(function(){
+const NODES = {"client": {"name": "Client", "role": "Poste utilisateur — navigateur", "ips": ["LAN : 192.168.1.10/24", "Passerelle : 192.168.1.1", "DNS : 8.8.8.8"], "services": ["Navigateur web", "Client DHCP", "Cache ARP et DNS"], "vlans": ["dns", "tcp", "tls", "http", "dhcp", "arp"], "x": 130, "y": 380}, "ap": {"name": "Point d'accès Wi-Fi", "role": "Accès radio WPA3", "ips": ["Pont vers 192.168.1.0/24"], "services": ["802.11ax", "WPA3-SAE", "SSID invités isolé"], "vlans": ["dhcp", "arp"], "x": 130, "y": 560}, "box": {"name": "Box / routeur", "role": "Passerelle, NAT, serveur DHCP", "ips": ["LAN : 192.168.1.1/24", "WAN : IP publique (PPPoE)"], "services": ["NAT / PAT", "Serveur DHCP", "Pare-feu à états", "Relais DNS"], "vlans": ["dns", "tcp", "tls", "http", "dhcp", "arp", "bgp"], "x": 330, "y": 380}, "switch": {"name": "Commutateur", "role": "Commutation locale — table CAM", "ips": ["Port 1 : box (fiable)", "Ports 2-8 : accès"], "services": ["Apprentissage MAC", "DHCP snooping", "IGMP snooping"], "vlans": ["arp", "dhcp", "smb", "rtsp", "igmp"], "x": 330, "y": 560}, "files": {"name": "Serveur de fichiers", "role": "Partages SMB internes", "ips": ["LAN : 192.168.1.20"], "services": ["SMB 3 (TCP 445)", "Jamais exposé sur Internet"], "vlans": ["smb", "arp"], "x": 130, "y": 740}, "cam": {"name": "Caméra IP", "role": "Flux vidéo RTSP", "ips": ["LAN : 192.168.1.64"], "services": ["RTSP 554", "Sans accès Internet"], "vlans": ["rtsp", "arp"], "x": 330, "y": 740}, "tv": {"name": "Box TV", "role": "Réception IPTV multicast", "ips": ["LAN : 192.168.1.30"], "services": ["IGMP Membership Report", "Groupes 239.x.x.x"], "vlans": ["igmp", "arp"], "x": 230, "y": 840}, "isp": {"name": "Routeur du FAI", "role": "Collecte des abonnés et sortie Internet", "ips": ["AS 64500", "Session PPPoE de la box"], "services": ["BGP vers le transit", "Routage des préfixes abonnés"], "vlans": ["dns", "tcp", "tls", "http", "bgp"], "x": 580, "y": 410}, "transit": {"name": "Routeur de transit", "role": "Opérateur de transit", "ips": ["AS 64510"], "services": ["BGP (TCP 179)", "Échange de routes entre AS"], "vlans": ["tcp", "tls", "http", "bgp"], "x": 740, "y": 410}, "hostr": {"name": "Routeur de l'hébergeur", "role": "Entrée du centre de données", "ips": ["AS 64511 · 203.0.113.0/24"], "services": ["BGP", "Filtrage d'entrée"], "vlans": ["tcp", "tls", "http", "bgp", "smtp"], "x": 900, "y": 410}, "resolver": {"name": "Résolveur DNS", "role": "Résolution récursive et cache", "ips": ["8.8.8.8 (UDP/TCP 53, DoH 443)"], "services": ["Cache selon TTL", "Validation DNSSEC"], "vlans": ["dns"], "x": 580, "y": 660}, "root": {"name": "Serveur racine", "role": "Racine du DNS", "ips": ["198.41.0.4"], "services": ["Délègue vers les TLD"], "vlans": ["dns"], "x": 740, "y": 660}, "tld": {"name": "Serveur TLD .com", "role": "Zone .com", "ips": ["192.5.6.30"], "services": ["Délègue vers example.com"], "vlans": ["dns"], "x": 900, "y": 660}, "auth": {"name": "Serveur faisant autorité", "role": "Zone example.com", "ips": ["198.51.100.53"], "services": ["A www → 203.0.113.10", "MX → mail.example.com"], "vlans": ["dns"], "x": 740, "y": 810}, "web": {"name": "Serveur web", "role": "Site www.example.com", "ips": ["203.0.113.10", "Ports 80 / 443"], "services": ["HTTP/1.1, HTTP/2, HTTP/3", "Certificat TLS"], "vlans": ["tcp", "tls", "http"], "x": 1150, "y": 380}, "app": {"name": "Serveur d'application", "role": "Back-end derrière le serveur web", "ips": ["10.0.0.20 (réseau interne)"], "services": ["API interne", "Non exposé"], "vlans": ["http"], "x": 1400, "y": 380}, "proxy": {"name": "Proxy", "role": "Proxy / reverse proxy", "ips": ["192.0.2.80", "Port 3128 / 443"], "services": ["Filtrage", "Cache", "Journalisation"], "vlans": ["http", "tls"], "x": 1150, "y": 560}, "mail": {"name": "Serveur de messagerie", "role": "MX du domaine", "ips": ["198.51.100.25", "SMTP 25 / 587 · IMAP 993"], "services": ["SPF, DKIM, DMARC", "STARTTLS"], "vlans": ["smtp", "tls", "dns"], "x": 1400, "y": 560}, "internet": {"name": "Internet", "role": "Réseau de réseaux interconnectés par BGP", "ips": ["Plages de documentation RFC 5737"], "services": ["Systèmes autonomes", "Transit et peering"], "vlans": ["bgp"], "x": 770, "y": 142}};
+const VC = {"dns": "#f97316", "tcp": "#3b82f6", "tls": "#10b981", "http": "#00d4ff", "bgp": "#8b5cf6", "dhcp": "#22c55e", "arp": "#94a3b8", "smb": "#a78bfa", "rtsp": "#f472b6", "igmp": "#fbbf24", "smtp": "#ec4899"};
+const SEQ = [{"p": "dns", "name": "DNS", "path": ["client", "box", "isp", "resolver"], "info": "Requête A www.example.com", "src": "192.168.1.10", "dst": "8.8.8.8"}, {"p": "dns", "name": "DNS", "path": ["resolver", "root"], "info": "Le résolveur interroge la racine", "src": "8.8.8.8", "dst": "198.41.0.4"}, {"p": "dns", "name": "DNS", "path": ["resolver", "tld"], "info": "Renvoi vers les serveurs du .com", "src": "8.8.8.8", "dst": "192.5.6.30"}, {"p": "dns", "name": "DNS", "path": ["resolver", "auth"], "info": "Réponse faisant autorité : A 203.0.113.10", "src": "8.8.8.8", "dst": "198.51.100.53"}, {"p": "dns", "name": "DNS", "path": ["resolver", "isp", "box", "client"], "info": "Réponse au client, mise en cache (TTL 3600)", "src": "8.8.8.8", "dst": "192.168.1.10"}, {"p": "tcp", "name": "TCP", "path": ["client", "box", "isp", "transit", "hostr", "web"], "info": "SYN vers 203.0.113.10:443 (NAT par la box)", "src": "192.168.1.10", "dst": "203.0.113.10"}, {"p": "tcp", "name": "TCP", "path": ["web", "hostr", "transit", "isp", "box", "client"], "info": "SYN-ACK puis ACK : connexion établie", "src": "203.0.113.10", "dst": "192.168.1.10"}, {"p": "tls", "name": "TLS", "path": ["client", "box", "isp", "transit", "hostr", "web"], "info": "ClientHello — SNI www.example.com", "src": "192.168.1.10", "dst": "203.0.113.10"}, {"p": "tls", "name": "TLS", "path": ["web", "hostr", "transit", "isp", "box", "client"], "info": "ServerHello, certificat, Finished", "src": "203.0.113.10", "dst": "192.168.1.10"}, {"p": "http", "name": "HTTP", "path": ["client", "box", "isp", "transit", "hostr", "web"], "info": "GET / HTTP/1.1 (chiffré)", "src": "192.168.1.10", "dst": "203.0.113.10"}, {"p": "http", "name": "HTTP", "path": ["web", "app"], "info": "Le serveur web interroge le back-end", "src": "203.0.113.10", "dst": "10.0.0.20"}, {"p": "http", "name": "HTTP", "path": ["web", "hostr", "transit", "isp", "box", "client"], "info": "HTTP/1.1 200 OK : la page s'affiche", "src": "203.0.113.10", "dst": "192.168.1.10"}];
+const tip = document.getElementById('nf-tip');
+function showTip(id){
+  const n = NODES[id]; if(!n) return;
+  const vc = n.vlans.map(v=>`<span class="vc" style="color:${VC[v]||'#aaa'};border-color:${VC[v]||'#888'};background:${(VC[v]||'#888')}22">${v.toUpperCase()}</span>`).join('');
+  tip.innerHTML = `<div class="th">Équipement NetExpo</div><div class="tn">${n.name}</div><div class="tr">${n.role}</div>${n.ips.map(i=>`<div class="td"><span class="tk">IP</span><span class="tv">${i}</span></div>`).join('')}${n.services.map(s=>`<div class="td"><span class="tk">Service</span><span class="tv">${s}</span></div>`).join('')}<div class="tvl">${vc}</div>`;
+  tip.style.display = 'block'; moveTip();
+}
+function moveTip(){
+  const e = window._nfE; if(!e||tip.style.display==='none') return;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX+16, y = e.clientY+16;
+  if(x+r.width>window.innerWidth)  x = e.clientX-r.width-16;
+  if(y+r.height>window.innerHeight) y = e.clientY-r.height-16;
+  tip.style.left = x+'px'; tip.style.top = y+'px';
+}
+document.addEventListener('mousemove', e=>{ window._nfE=e; moveTip(); });
+const svg = document.getElementById('nf-svg');
+let sel = null;
+svg.querySelectorAll('.nf-node').forEach(g=>{
+  g.addEventListener('mouseenter', ()=> showTip(g.dataset.id));
+  g.addEventListener('mouseleave', ()=>{ if(sel!==g) tip.style.display='none'; });
+  g.addEventListener('click', e=>{ e.stopPropagation();
+    if(sel){sel.classList.remove('sel');} if(sel===g){sel=null;tip.style.display='none';return;}
+    sel=g; g.classList.add('sel'); showTip(g.dataset.id);
+  });
+});
+document.addEventListener('click', ()=>{ if(sel){sel.classList.remove('sel');sel=null;} tip.style.display='none'; });
+document.querySelectorAll('.nf-vpill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const v = btn.dataset.v;
+    document.querySelectorAll('.nf-vpill').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    svg.querySelectorAll('[data-vlans]').forEach(e=>{ e.classList.remove('vdim','vhigh'); e.style.opacity=''; });
+    if(v==='all') return;
+    svg.querySelectorAll('[data-vlans]').forEach(e=>{
+      const ev = (e.dataset.vlans||'').split(',');
+      if(ev.includes(v)){ e.classList.add('vhigh'); } else { e.classList.add('vdim'); }
+    });
+  });
+});
+// ── Rejeu de la requête web : un paquet parcourt les nœuds ──
+const pkt=document.getElementById('seq-pkt'), pkt2=document.getElementById('seq-pkt2'), log=document.getElementById('seq-log'), cap=document.getElementById('seq-cap');
+log.innerHTML = SEQ.map((s,i)=>`<tr id="sq${i}"><td>${i+1}</td><td style="color:${VC[s.p]};font-weight:700">${s.name}</td><td>${s.src}</td><td>${s.dst}</td><td>${s.info}</td></tr>`).join('');
+let cur=-1, timer=null, anim=null;
+function play(i){
+  cur=i; const s=SEQ[i]; const pts=s.path.map(id=>[NODES[id].x,NODES[id].y]);
+  document.querySelectorAll('#seq-log tr').forEach((r,k)=>r.classList.toggle('cur',k===i));
+  cap.innerHTML=`<b style="color:${VC[s.p]}">${i+1}/${SEQ.length} · ${s.name}</b> — ${s.info}`;
+  svg.querySelectorAll('.nf-node').forEach(g=>g.classList.toggle('sel',s.path.includes(g.dataset.id)));
+  pkt.setAttribute('fill',VC[s.p]); pkt.setAttribute('opacity','.9'); pkt2.setAttribute('opacity','1');
+  const seg=pts.slice(1).map((p,k)=>Math.hypot(p[0]-pts[k][0],p[1]-pts[k][1])); const tot=seg.reduce((a,b)=>a+b,0);
+  const dur=Math.max(700,tot*2.2); const t0=performance.now(); cancelAnimationFrame(anim);
+  (function step(t){ let d=Math.min(1,(t-t0)/dur)*tot, k=0; while(k<seg.length-1&&d>seg[k]){d-=seg[k];k++;}
+    const f=seg[k]?Math.min(1,d/seg[k]):1, x=pts[k][0]+(pts[k+1][0]-pts[k][0])*f, y=pts[k][1]+(pts[k+1][1]-pts[k][1])*f;
+    [pkt,pkt2].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y);}); if((t-t0)<dur) anim=requestAnimationFrame(step); })(t0);
+}
+document.getElementById('nf-seq-step').addEventListener('click',e=>{e.stopPropagation(); if(timer){clearInterval(timer);timer=null;} play((cur+1)%SEQ.length);});
+document.getElementById('nf-seq-btn').addEventListener('click',e=>{e.stopPropagation(); if(timer){clearInterval(timer);timer=null;e.target.textContent='▶ Rejouer la requête web';return;}
+  e.target.textContent='⏸ Pause'; play(0); timer=setInterval(()=>{ if(cur>=SEQ.length-1){clearInterval(timer);timer=null;e.target.textContent='▶ Rejouer la requête web';return;} play(cur+1); },2400);});
+})();
+
+/* ── EXPORT PDF ── */
+function nfExportPDF(){
+  const svg = document.getElementById('nf-svg');
+  if(!svg) return;
+  const svgStr = new XMLSerializer().serializeToString(svg);
+  const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>NetExpo — Vue logique détaillée</title>
+<style>body{margin:0;padding:24px;background:#060c18;font-family:monospace}h1{color:#00d4ff;font-size:18px;letter-spacing:3px;margin-bottom:8px}p{color:#4a6a8a;font-size:11px;margin-bottom:20px}svg{max-width:100%;height:auto;display:block}@media print{body{margin:0;padding:12px}@page{size:A3 landscape;margin:10mm}h1{font-size:14px}p{display:none}}</style></head><body>
+<h1>NETEXPO — VUE LOGIQUE DÉTAILLÉE</h1>
+<p>Généré le ${new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'})} · Parcours d'une requête web · DNS · TCP · TLS · HTTP</p>
+${svgStr}
+</body></html>`], {type:'text/html'});
+  const w = window.open(URL.createObjectURL(blob), '_blank');
+  if(w) setTimeout(()=>{ w.print(); }, 800);
+}
+</script>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Lecture opérationnelle du schéma</h2>
+          <p>Le rôle de chaque zone dans le parcours du trafic et ce qu'il faut y surveiller.</p>
+        </div>
+        <span class="section-title-tag">Synthèse par zone</span>
+      </div>
+      <div class="cards">
+        <article class="card"><h3>Réseau local</h3><p>Le poste obtient son adresse par DHCP, trouve la box par ARP et passe par le Wi-Fi WPA3 ou un port du switch. Les services internes (fichiers SMB, caméra RTSP, IPTV multicast) restent dans ce segment.</p></article>
+        <article class="card"><h3>Box / routeur</h3><p>Point de contrôle unique : NAT des adresses privées, serveur DHCP, pare-feu à états et session PPPoE vers le FAI. C'est là que se décide ce qui sort et ce qui entre.</p></article>
+        <article class="card"><h3>Opérateurs</h3><p>Le FAI (AS 64500), le transit (AS 64510) et l'hébergeur (AS 64511) s'échangent leurs routes en BGP. Chaque paquet traverse plusieurs systèmes autonomes sans que l'utilisateur ne le voie.</p></article>
+        <article class="card"><h3>Hiérarchie DNS</h3><p>Le résolveur interroge la racine, le TLD .com puis le serveur faisant autorité et garde la réponse en cache selon le TTL. Les journaux DNS donnent la meilleure vue d'ensemble du trafic d'un réseau.</p></article>
+        <article class="card"><h3>Hébergeur</h3><p>Le serveur web répond en HTTPS et s'appuie sur un serveur d'application interne non exposé. Le proxy filtre et journalise, le serveur de messagerie reçoit les e-mails du domaine (MX).</p></article>
+        <article class="card"><h3>Maîtrise du trafic</h3><p>Refus par défaut sur la box, DNS interne journalisé, ports sensibles (445, 554, 3389, 502) jamais exposés : on sait qui parle à qui, par quel protocole et par quel chemin.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Interconnexions et protocoles</h2>
+          <p>Les liaisons structurantes du schéma, avec le protocole qui y circule et le contrôle à appliquer.</p>
+        </div>
+        <span class="section-title-tag">Ports et liaisons</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Liaison</th><th>Support / interfaces</th><th>Protocole</th><th>Plan IP</th><th>Contrôles associés</th></tr></thead>
+          <tbody>
+            <tr><td>Client → Box</td><td>Wi-Fi WPA3 / port Ethernet</td><td><span class="token token-port">Accès local</span></td><td><span class="token token-ip">192.168.1.0/24</span></td><td>DHCP, ARP, WPA3</td></tr>
+            <tr><td>Box → Routeur du FAI</td><td>WAN fibre / VDSL</td><td><span class="token token-port">PPPoE · NAT</span></td><td><span class="token token-ip">IP publique de l'abonné</span></td><td>MTU 1492, pare-feu à états</td></tr>
+            <tr><td>FAI → Transit → Hébergeur</td><td>Interconnexions opérateurs</td><td><span class="token token-port">BGP (TCP 179)</span></td><td><span class="token token-ip">AS 64500 / 64510 / 64511</span></td><td>Filtrage de préfixes, RPKI</td></tr>
+            <tr><td>Routeur de l'hébergeur → Serveur web</td><td>Réseau du centre de données</td><td><span class="token token-port">Ethernet</span></td><td><span class="token token-ip">203.0.113.0/24</span></td><td>Ports 80 / 443 uniquement</td></tr>
+            <tr><td>Serveur web → Serveur d'application</td><td>Réseau interne</td><td><span class="token token-port">HTTP interne</span></td><td><span class="token token-ip">10.0.0.0/24</span></td><td>Non exposé sur Internet</td></tr>
+            <tr><td>FAI → Résolveur DNS</td><td>Internet</td><td><span class="token token-port">UDP / TCP 53 · DoH 443</span></td><td><span class="token token-ip">8.8.8.8</span></td><td>DNSSEC, journaux DNS</td></tr>
+            <tr><td>Switch → Caméra / Box TV / Fichiers</td><td>Ports d'accès</td><td><span class="token token-port">Ethernet</span></td><td><span class="token token-ip">192.168.1.0/24</span></td><td>IGMP snooping, SMB et RTSP internes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Plan d'adressage des équipements</h2>
+          <p>Adresses utilisées dans le schéma, les captures de l'Anatomy et les QCM.</p>
+        </div>
+        <span class="section-title-tag">Adressage</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Équipement</th><th>Adresse IP</th><th>Masque</th><th>Passerelle</th><th>Rôle</th></tr></thead>
+          <tbody>
+            <tr><td>Client</td><td><span class="token token-ip">192.168.1.10</span></td><td>/24</td><td>192.168.1.1</td><td>Bail DHCP</td></tr>
+            <tr><td>Box / routeur</td><td><span class="token token-ip">192.168.1.1</span></td><td>/24</td><td>—</td><td>Passerelle, DHCP, NAT</td></tr>
+            <tr><td>Serveur de fichiers</td><td><span class="token token-ip">192.168.1.20</span></td><td>/24</td><td>192.168.1.1</td><td>SMB</td></tr>
+            <tr><td>Box TV</td><td><span class="token token-ip">192.168.1.30</span></td><td>/24</td><td>192.168.1.1</td><td>IPTV</td></tr>
+            <tr><td>Caméra IP</td><td><span class="token token-ip">192.168.1.64</span></td><td>/24</td><td>192.168.1.1</td><td>RTSP</td></tr>
+            <tr><td>Résolveur DNS</td><td><span class="token token-ip">8.8.8.8</span></td><td>—</td><td>—</td><td>Public</td></tr>
+            <tr><td>Serveur racine</td><td><span class="token token-ip">198.41.0.4</span></td><td>—</td><td>—</td><td>Racine DNS</td></tr>
+            <tr><td>Serveur TLD .com</td><td><span class="token token-ip">192.5.6.30</span></td><td>—</td><td>—</td><td>TLD</td></tr>
+            <tr><td>Serveur faisant autorité</td><td><span class="token token-ip">198.51.100.53</span></td><td>—</td><td>—</td><td>example.com</td></tr>
+            <tr><td>Serveur web</td><td><span class="token token-ip">203.0.113.10</span></td><td>/24</td><td>203.0.113.1</td><td>Hébergeur</td></tr>
+            <tr><td>Serveur de messagerie</td><td><span class="token token-ip">198.51.100.25</span></td><td>—</td><td>—</td><td>MX</td></tr>
+            <tr><td>Proxy</td><td><span class="token token-ip">192.0.2.80</span></td><td>—</td><td>—</td><td>Filtrage</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Points de validation</h2>
+          <p>Ce qu'il faut vérifier pour affirmer que le trafic est maîtrisé sur ce réseau.</p>
+        </div>
+        <span class="section-title-tag">Validation obligatoire</span>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#0284c7"></span><div>Le poste reçoit bien son bail DHCP (adresse, passerelle, DNS) et aucun autre serveur DHCP ne répond sur le réseau.</div></div>
+        <div class="legend-item"><span class="swatch" style="background:#f97316"></span><div>Les requêtes DNS passent par un résolveur maîtrisé et journalisé ; DoH est encadré dans les navigateurs.</div></div>
+        <div class="legend-item"><span class="swatch" style="background:#16a34a"></span><div>Seuls les flux sortants utiles sont autorisés (DNS, HTTP/HTTPS) ; les réponses reviennent grâce au suivi d'états.</div></div>
+        <div class="legend-item"><span class="swatch" style="background:#dc2626"></span><div>SMB (445), RTSP (554), RDP (3389) et Modbus (502) ne sont jamais joignables depuis Internet.</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Note finale</h2>
+          <p>Ce schéma sert de fil rouge à tout NetExpo : l'Anatomy, les captures décodées et les QCM reprennent les mêmes équipements et les mêmes adresses.</p>
+        </div>
+        <span class="section-title-tag">Dernière section</span>
+      </div>
+      <div class="final-note">
+        <p>
+          Pour aller plus loin, ouvrez l'Anatomy en mode « Capture » : les paquets DNS, TCP et HTTP de ce parcours y sont décodés octet par octet,
+          avec les mêmes adresses que sur ce schéma. Les QCM permettent ensuite de vérifier que chaque étape est comprise. <a href="index.html">← Retour au portail</a>
+        </p>
+      </div>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const viewport = document.getElementById('diagramViewport');
+      const stage = document.getElementById('diagramStage');
+      const buttons = document.querySelectorAll('[data-zoom-action]');
+      let scale = 1;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollLeft = 0;
+      let scrollTop = 0;
+
+      function applyZoom(value) {
+        scale = Math.min(2.35, Math.max(0.72, value));
+        stage.style.transform = `scale(${scale})`;
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const action = button.getAttribute('data-zoom-action');
+          if (action === 'in') applyZoom(scale + 0.14);
+          if (action === 'out') applyZoom(scale - 0.14);
+          if (action === 'reset') applyZoom(1);
+        });
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        applyZoom(scale + (event.deltaY < 0 ? 0.08 : -0.08));
+      }, { passive: false });
+
+      viewport.addEventListener('mousedown', (event) => {
+        dragging = true;
+        startX = event.pageX - viewport.offsetLeft;
+        startY = event.pageY - viewport.offsetTop;
+        scrollLeft = viewport.scrollLeft;
+        scrollTop = viewport.scrollTop;
+      });
+
+      ['mouseleave', 'mouseup'].forEach((name) => {
+        viewport.addEventListener(name, () => { dragging = false; });
+      });
+
+      viewport.addEventListener('mousemove', (event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        const x = event.pageX - viewport.offsetLeft;
+        const y = event.pageY - viewport.offsetTop;
+        viewport.scrollLeft = scrollLeft - (x - startX);
+        viewport.scrollTop = scrollTop - (y - startY);
+      });
+    }());
+  </script>
+</body>
+</html>
