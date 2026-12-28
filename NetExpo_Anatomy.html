@@ -280,6 +280,17 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .search-res div{padding:8px 16px;font-size:11px;cursor:pointer;display:flex;gap:10px;align-items:center}
 .search-res div.sel,.search-res div:hover{background:var(--p3)}
 .search-res .sz{font-size:8px;letter-spacing:1px;text-transform:uppercase;margin-left:auto}
+@media (max-width:1180px){.logo em{display:none}.topbar{height:auto;flex-wrap:wrap;padding:8px 12px}.topbar-right{flex-wrap:wrap;margin-left:0}.main{grid-template-columns:220px 1fr 300px}}
+@media (max-width:900px){
+ html,body{height:auto;overflow:auto}.app{height:auto}.main{display:block;overflow:visible}
+ .layer-stack{border:0;border-bottom:1px solid var(--border);height:300px}
+ .anim-area{height:78vh;min-height:520px}.info-panel{border:0;overflow:visible}.ip-content{overflow:visible}
+ .ip-empty{padding:36px 20px}.anim-hdr{letter-spacing:1.2px}
+ .modal{width:auto;margin:0 10px}.terminal{height:130px}.lbl-right{max-width:44vw}
+ .sim-picker,.theory-picker,.cap-picker{max-height:150px;overflow-y:auto}
+ .topbar .btn{padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -700,6 +711,7 @@ function toggleSim(){
   document.getElementById('pkt-wrap').style.display=simActive?'none':'block';
   document.getElementById('sim-rail-wrap').style.display=simActive?'flex':'none';
   document.getElementById('sim-controls').style.display=(simActive&&simScnIdx>=0)?'flex':'none';
+  document.getElementById('anim-canvas').style.display=simActive?'none':'block';
   document.getElementById('anim-hdr-label').textContent=simActive?'Mode simulation — un paquet, un trajet, un verdict':'Bus NetExpo — Câble → Application';
   if(simActive){
     resetSystem(true);
@@ -836,6 +848,7 @@ function toggleTheory(){
   document.getElementById('pkt-wrap').style.display=theoryActive?'none':'block';
   document.getElementById('theory-rail-wrap').style.display=theoryActive?'flex':'none';
   document.getElementById('theory-controls').style.display=(theoryActive&&theoryIdx>=0)?'flex':'none';
+  document.getElementById('anim-canvas').style.display=theoryActive?'none':'block';
   document.getElementById('anim-hdr-label').textContent=theoryActive?'Appliqué au trafic — mise en pratique pas-à-pas':'Bus NetExpo — Câble → Application';
   if(theoryActive){
     resetSystem(true);
@@ -969,6 +982,7 @@ function togglePureTheory(){
   document.querySelector('.bus-lbl').style.display=pureTheoryActive?'none':'block';
   document.getElementById('connectors').style.display=pureTheoryActive?'none':'block';
   document.getElementById('pkt-wrap').style.display=pureTheoryActive?'none':'block';
+  document.getElementById('anim-canvas').style.display=pureTheoryActive?'none':'block';
   document.getElementById('anim-hdr-label').textContent=pureTheoryActive?'Mode théorie — connaissance générale à maîtriser':'Bus NetExpo — Câble → Application';
   if(pureTheoryActive){
     resetSystem(true);
