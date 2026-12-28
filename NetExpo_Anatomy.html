@@ -110,7 +110,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .terminal{border-top:1px solid var(--border);height:120px;padding:8px 14px;overflow-y:auto;background:#050510;flex-shrink:0}
 .terminal::-webkit-scrollbar{width:3px}
 .terminal::-webkit-scrollbar-thumb{background:var(--border)}
-.t-hdr{display:flex;align-items:center;gap:6px;margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.t-hdr{position:sticky;top:-8px;z-index:1;background:#050510;padding-top:3px;display:flex;align-items:center;gap:6px;margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid var(--border)}
 .tdot{width:7px;height:7px;border-radius:50%}
 .tdot-r{background:#ef4444}.tdot-y{background:#eab308}.tdot-g{background:#22c55e}
 .t-title{font-size:8px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-left:4px}
@@ -597,7 +597,7 @@ function logMsg(type,msg){
   el.className='logline';
   el.innerHTML=`<span class="lt">${ts}</span><span class="${cls}">${msg}</span>`;
   log.appendChild(el);
-  log.scrollTop=log.scrollHeight;
+  log.parentNode.scrollTop=log.parentNode.scrollHeight;
 }
 function pad(n){return String(n).padStart(2,'0')}
 
